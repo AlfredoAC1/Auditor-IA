@@ -1,9 +1,9 @@
 # PROJECT DEFENSE DOCUMENTATION
 ## Auditor-IA: AI-Powered Legal Document Analysis SaaS Platform
 
-> **Version:** 1.2 — September 2026  
+> **Version:** 1.3 — December 2026  
 > **Repository:** AlfredoAC1/Auditor-IA  
-> **Stack:** Laravel 12 · PHP 8.3 · PostgreSQL / Supabase · pgvector · Cerebras · Qwen Cloud · Groq · Unstructured API · Vercel / Docker
+> **Stack:** Laravel 12 · PHP 8.3 · PostgreSQL / Supabase · pgvector (RAG) · Cerebras · Qwen Cloud · Groq · Unstructured API · Docker / Vercel Static Demo
 
 ---
 
@@ -90,8 +90,8 @@ Design, implement, validate, and document a production-ready, multi-tenant SaaS 
 | 4 | **Contextual Multi-Document Analysis** | `AnalysisSupportingDocument` model, `StoreAndDispatchAncillaryAction`, `ProcessAncillaryAnalysisJob`, contextual prompt synthesis |
 | 5 | **AI Credit & Metering Economy** | `AiCreditService`, `ai_models`, `ai_credit_ledgers`, `credit_transactions` (immutable double-entry audit ledger) |
 | 6 | **Role-Based Admin Oversight** | `role` column (`admin`, `user`), admin middleware, platform metrics dashboard, user CRUD, bug ticket triage |
-| 7 | **Vector-Ready Data Layer (RAG)** | `LawEmbedding` model, Supabase / PostgreSQL `pgvector` extension with HNSW cosine index (`law_embeddings_embedding_idx`) |
-| 8 | **Flexible Cloud Deployment** | Production readiness for both traditional containerized stacks (Docker/VPS) and hybrid serverless (Vercel + Supabase + Upstash) |
+| 7 | **RAG Knowledge Base & Vector Pipeline** | `RagRetrievalService`, `LawAutoPopulationService`, `LawVersionResolverService`, `OpenAiCompatibleEmbeddingService`, `DocumentAnalysisObserver`, `PopulateLawEmbeddingsJob`, `pgvector` HNSW index |
+| 8 | **Flexible Cloud & Demo Deployment** | Production readiness for Docker/VPS and hybrid cloud (Supabase + decoupled workers), plus a zero-DB static Vercel demo (`demo:build-static`) via GitHub Actions |
 
 ---
 
@@ -108,17 +108,19 @@ flowchart TD
     B --> F[ProcessDocumentJob queued]
     F --> G[DocumentParsingService\nUnstructured API]
     G --> H[Metadata updated with\ncompact content & elements]
-    H --> I[LlmServiceResolver\nResolve Org Tier & Model]
-    I --> J{Organization Tier}
-    J -- Free Tier --> K[Cerebras Adapter\ngpt-oss-20b]
-    J -- Pro / Lifetime --> L[Qwen Cloud DashScope\nqwen3-max / qwen3.5-flash]
-    K --> M[LlmPromptBuilder\nJSON Schema + Chilean Law Context]
-    L --> M
-    M --> N[AiCreditService\nCalculate & Deduct Credits]
-    N --> O[DB: credit_transactions logged\nDouble-entry audit]
-    N --> P[DB: document_analyses created\nstatus = processed]
-    P --> Q[DB: document.status = processed]
-    Q --> R([User views Analysis Dashboard])
+    H --> I[RagRetrievalService\npgvector HNSW + Statute Detection]
+    I --> J[LlmServiceResolver\nResolve Org Tier & Model]
+    J --> K{Organization Tier}
+    K -- Free Tier --> L[Cerebras Adapter\ngpt-oss-20b]
+    K -- Pro / Lifetime --> M[Qwen Cloud DashScope\nqwen3-max / qwen3.5-flash]
+    L --> N[LlmPromptBuilder\nJSON Schema + RAG Law Context]
+    M --> N
+    N --> O[AiCreditService\nCalculate & Deduct Credits]
+    O --> P[DB: credit_transactions logged\nDouble-entry audit]
+    O --> Q[DB: document_analyses created\nstatus = processed]
+    Q --> R[DocumentAnalysisObserver\nConfidence >= 0.80 -> PopulateLawEmbeddingsJob]
+    Q --> S[DB: document.status = processed]
+    S --> T([User views Analysis Dashboard])
 ```
 
 ### 3.2 Contextual Ancillary Analysis Workflow
@@ -179,8 +181,8 @@ stateDiagram-v2
 | **Framework** | Laravel | 12.x | Core routing, Eloquent ORM, queued jobs, policies |
 | **Runtime** | PHP | 8.3+ | Strict types, enums, readonly classes, fiber support |
 | **Primary Database** | PostgreSQL / Supabase | 15+ | Relational data, JSONB storage, Supavisor pooling |
-| **Vector Engine** | pgvector | 0.7+ | Cosine similarity HNSW index for Chilean law RAG |
-| **Web Hosting & CDN** | Vercel / Nginx | — | Serverless edge delivery, asset compression, SSL |
+| **Vector Engine & RAG** | pgvector + Embeddings | 0.7+ / `text-embedding-v3` | 1536-dim HNSW cosine index (`law_embeddings`) with pre-analysis RAG retrieval & auto-population |
+| **Web Hosting & CDN** | Nginx / Vercel Static | — | Production Nginx/PHP-FPM + static Vercel demo bundle (`vercel-dist`) via GitHub Actions |
 | **Queue / Cache** | Redis / Upstash Redis | 7.x | Asynchronous jobs, atomic rate limiting, session cache |
 | **Object Storage** | Supabase Storage / S3 | S3-Compatible | Tenant-partitioned private document storage |
 | **Document Parsing** | Unstructured API | Auto / Fast Strategy | PDF/DOCX decomposition into structured semantic elements |
@@ -210,11 +212,13 @@ Auditor-IA uses a **Modular Monolith** structure in Laravel 12. It avoids the pr
 ├────────────────────────────────────────────────────────────────────────┤
 │                           DOMAIN SERVICES                              │
 │  LlmServiceResolver  │  LlmAnalysisService  │  ProLLMAnalysisService   │
+│  RagRetrievalService │  LawAutoPopulationService │ LawVersionResolverService │
 │  AiCreditService     │  DocumentParsingService │ DocumentStorageService │
-│  AdminMetricsService │  ExternalServiceHealthService                   │
+│  AdminMetricsService │  DashboardMetricsService │ ExternalServiceHealthService │
 ├────────────────────────────────────────────────────────────────────────┤
 │                       INFRASTRUCTURE ADAPTERS                          │
 │  Providers: CerebrasAdapter, RateLimitedAdapter, OpenAiCompatibleAdapter│
+│  Embeddings: OpenAiCompatibleEmbeddingService (Qwen / OpenAI / Azure)  │
 │  Storage: Local / Supabase S3 Private Bucket                           │
 │  Queues: Database / Redis / Upstash Redis Queue Worker                 │
 ├────────────────────────────────────────────────────────────────────────┤
@@ -419,10 +423,23 @@ erDiagram
     LAW_EMBEDDINGS {
         uuid id PK
         string law_identifier
+        string canonical_code
         string law_name
         string article_number
+        string article_key
+        int version
+        string version_label
+        boolean is_current
+        date effective_from
+        date effective_until
+        string source "official_bcn | llm_autopopulated | manual_verified"
+        decimal confidence_score
+        uuid source_analysis_id FK
+        string source_llm_provider
+        string source_llm_model
+        string embedding_model
         text content
-        vector embedding
+        vector embedding "1536 dims"
     }
 ```
 
@@ -446,10 +463,17 @@ erDiagram
 
 All prompts generated by `LlmPromptBuilder` and `ProLlmPromptBuilder` adhere to strict constraints:
 1. **Chilean Legal Register**: Enforces Chilean Spanish legal terminology (e.g., *finiquito*, *arrendador*, *cláusula penal*, *fuerza mayor*).
-2. **Statutory Anchoring**: Explicitly instructs models to cite relevant Chilean codes (Código Civil, Código del Trabajo, Ley 19.496 de Protección de los Derechos de los Consumidores).
+2. **Statutory Anchoring & RAG Context**: Explicitly instructs models to cite relevant Chilean codes (Código Civil, Código del Trabajo, Ley 19.496 de Protección de los Derechos de los Consumidores) and injects retrieved statutory articles from `RagRetrievalService`.
 3. **Structured JSON Output**: Models are locked into JSON mode schema formatting, avoiding unparseable prose.
 4. **Mandatory Disclaimer Flag**: All schemas demand a `requiere_abogado: true` attribute.
 5. **Confidence Rating**: Outputs provide a self-assessed `nivel_confianza` (`alto`, `medio`, `bajo`), which is parsed into a decimal `confidence_score` (`0.85`, `0.60`, `0.35`) in the database.
+
+### RAG Knowledge Base & Vector Pipeline
+
+Auditor-IA implements an end-to-end Retrieval-Augmented Generation (RAG) pipeline backed by PostgreSQL `pgvector` (`1536`-dimensional vectors via `VectorCast` and `OpenAiCompatibleEmbeddingService`, defaulting to Qwen Cloud `text-embedding-v3`, with OpenAI and Azure support):
+1. **Pre-Analysis Retrieval (`RagRetrievalService`)**: Before LLM inference, `LawVersionResolverService` detects explicit Chilean statute codes and historical year hints in the document, combining them with `pgvector` HNSW cosine similarity queries (`LawEmbeddingRepository`) to inject both *vigente* and relevant historical statutory versions into the prompt (capped at `4,500` chars / `top_k = 5`, `min_similarity = 0.68`).
+2. **Confidence-Gated Auto-Population (`DocumentAnalysisObserver` → `PopulateLawEmbeddingsJob`)**: When a `DocumentAnalysis` completes as `processed` with `referencias_normativas_extraidas` and a confidence score `>= 0.80`, an asynchronous job runs on the `embeddings` queue.
+3. **Sanitization, Deduplication & Versioning (`LawAutoPopulationService`)**: Strips tenant PII before persistence, deduplicates via exact SHA-256 content hashes and cosine similarity (`>= 0.92`), and stores provenance metadata (`source`, `source_analysis_id`, `source_llm_provider`, `source_llm_model`, `embedding_model`, `canonical_code`, `article_key`, `effective_from`, `effective_until`).
 
 ---
 
@@ -564,7 +588,7 @@ Incoming Request
 Auditor-IA maintains a comprehensive automated test suite consisting of Feature, Security, and Unit tests executed via PHPUnit 11:
 
 ```
-Total Test Suites: 20+ Files | Coverage: APIs, Admin, Security, Multi-Tenancy, Credits, Storage
+Total Test Suites: 43 Files | Coverage: APIs, Admin, Security, Multi-Tenancy, RAG, Credits, Storage, Static Demo
 ```
 
 ### Key Test Categories
@@ -583,6 +607,10 @@ Total Test Suites: 20+ Files | Coverage: APIs, Admin, Security, Multi-Tenancy, C
    - Attaching secondary documents, preventing cross-tenant document linkage, contextual re-analysis dispatch.
 5. **Provider Rate Limiting (`tests/Unit/Services/LLM/Providers/RateLimitedAdapterTest.php`)**:
    - Local 40 RPM pre-request throttling and 429 response backoff.
+6. **RAG & Vector Embeddings (`tests/Feature/RAG/`, `tests/Unit/Services/RAG/`, `tests/Unit/Services/Embeddings/`)**:
+   - `RagPipelineIntegrationTest.php`, `LawAutoPopulationServiceTest.php`, `LawVersionResolverServiceTest.php`, `RagRetrievalServiceTest.php`, `OpenAiCompatibleEmbeddingServiceTest.php`: Pre-analysis retrieval, version resolution, confidence-gated auto-population, PII sanitization, and deduplication.
+7. **Static Demo Export (`tests/Feature/Demo/StaticDemoExportTest.php`)**:
+   - Validates `php artisan demo:build-static` generates standalone HTML assets with zero database or external API dependencies.
 
 ---
 
@@ -727,6 +755,13 @@ Vercel hosts the stateless HTTP layer (Blade views, user settings, authenticatio
 | **Queue Worker Handling** | Requires decoupled worker node | Native background worker service | Native systemd / Docker daemon |
 | **Monthly Entry Cost** | ~$0 – $30 USD | ~$15 – $40 USD | ~$6 – $20 USD |
 
+### 20.4 Static Demonstrative Environment on Vercel (`vercel-dist`)
+
+For academic defense, stakeholder previews, and zero-cost public showcases, the repository includes a dedicated static export pipeline configured in `vercel.json` and `.github/workflows/deploy-vercel-demo.yml`:
+- **Static Bundle Generator (`php artisan demo:build-static`)**: Implemented by `BuildStaticDemoCommand` and `StaticDemoDataset`, rendering Blade views (`resources/views/demo/*`) and Vite assets into `vercel-dist/` with **zero `.env`, database, or external API calls**.
+- **Automated CI/CD**: Pushing to the `prod` branch triggers GitHub Actions to compile assets, export `vercel-dist/`, verify no local or external API hosts leak into the HTML, and deploy the static bundle to Vercel.
+- **Full SaaS Production**: Full multi-tenant production deployments (requiring persistent PostgreSQL + `pgvector`, Redis queues, and Supervisor workers) follow `DEPLOYMENT.md` on VPS/Docker Compose or Hybrid Cloud (Supabase + decoupled worker nodes).
+
 ---
 
 ## 21. Scalability & High Availability
@@ -776,11 +811,13 @@ Vercel hosts the stateless HTTP layer (Blade views, user settings, authenticatio
 - [x] Full Administrative Dashboard, User CRUD, and Bug Ticket resolution system.
 - [x] Account profile customization, secure avatar upload, and user self-deletion.
 - [x] Automated 7-day pruning of free-tier documents.
+- [x] RAG Knowledge Base pipeline with `pgvector` HNSW search, pre-analysis statutory retrieval (`RagRetrievalService`), and confidence-gated auto-population (`DocumentAnalysisObserver` + `PopulateLawEmbeddingsJob`).
+- [x] Database-level dashboard metric aggregations (`DashboardMetricsService`) for scalable tenant analytics.
+- [x] Purely static Vercel demo export (`php artisan demo:build-static`) with automated GitHub Actions CI/CD.
 
 ### Future Roadmap
-1. **Phase 2: RAG Pipeline Activation**
-   - Populate `law_embeddings` with the complete corpus of Chilean statutory codes (Código Civil, Código de Comercio, Código del Trabajo, Ley 19.496).
-   - Implement HNSW vector similarity queries against `law_embeddings` using `pgvector` before constructing LLM prompts.
+1. **Phase 2: Official BCN / LeyChile Bulk Corpus Ingestion**
+   - Automated scheduled synchronization of the complete Biblioteca del Congreso Nacional (BCN) statutory corpus into `law_embeddings` with `source = official_bcn` alongside auto-populated entries.
 2. **Phase 3: Automated Audit Certificate Generation**
    - PDF rendering engine generating branded, digitally signed legal audit certificates summarizing contract risks.
 3. **Phase 4: Enterprise SSO & Integration Hub**
@@ -815,6 +852,46 @@ Vercel hosts the stateless HTTP layer (Blade views, user settings, authenticatio
 > - Every JSON response schema requires `requiere_abogado: true`.
 > - Confidence levels (`alto`, `medio`, `bajo`) and limitations are highlighted in the UI.
 > - The Terms of Service state that the platform provides informational pre-reading assistance and does not establish an attorney-client relationship.
+
+### Q6: Why was the project developed using the SCRUM agile methodology instead of Waterfall or other traditional methodologies?
+> **Answer**: Building an AI-driven legal SaaS involves high technical uncertainty—such as LLM output variability, third-party API rate limits (Unstructured, Cerebras, Qwen Cloud, Groq), and evolving Chilean data protection requirements. SCRUM was chosen over Waterfall for four key reasons:
+> 1. **Iterative Delivery of Vertical Slices**: Each Sprint delivered testable, working increments (e.g., Sprint 1: Multi-tenant storage & upload → Sprint 2: Async parsing & LLM pipeline → Sprint 3: Credit ledger & RBAC → Sprint 4: RAG vector pipeline & static demo CI/CD), rather than deferring integration to the end.
+> 2. **Early Risk Mitigation**: Testing external LLM providers, prompt JSON schemas, and `pgvector` HNSW performance in short iterations allowed rapid course correction (such as introducing `RateLimitedAdapter` and multi-provider fallbacks) without rewriting a monolithic specification.
+> 3. **Continuous Stakeholder & Legal Feedback**: Frequent Sprint Reviews enabled adjusting prompt templates, Chilean statutory citations, and UX disclaimers (`requiere_abogado: true`) based on real user comprehension.
+> 4. **Adaptability to Regulatory Changes**: With Chile's **Ley 21.719** aligning data protection with GDPR standards, SCRUM's backlog prioritization made it straightforward to incorporate privacy-by-design features (self-service account deletion, 7-day free-tier pruning, and PII sanitization in RAG) seamlessly.
+
+### Q7: What legal frameworks apply to clients and how is their sensitive information handled end-to-end?
+> **Answer**: Auditor-IA operates under four primary Chilean legal pillars and enforces strict technical controls at every stage of the data lifecycle:
+> - **Applicable Legal Frameworks**:
+>   1. **Ley 19.628 (Protección de la Vida Privada) & Ley 21.719 (Nueva Ley de Protección de Datos Personales)**: Governs consent, purpose limitation, data minimization, breach traceability, and the right to erasure.
+>   2. **Ley 19.496 (Protección de los Derechos de los Consumidores)**: Guides abusive clause detection in adhesion contracts and consumer agreements.
+>   3. **Ley 18.120 (Comparecencia en Juicio)**: Prohibits non-lawyers from exercising legal representation; Auditor-IA strictly provides informational pre-review.
+>   4. **Código Civil & Código del Trabajo**: Substantive frameworks referenced during contract, lease (Ley 18.101), and employment analysis.
+> - **End-to-End Information Handling**:
+>   - **In Transit & At Rest**: All traffic uses TLS 1.3; documents are renamed to UUIDs, stored in private non-public buckets partitioned by `documents/{organization_id}/{year}/{month}/`, and scoped via `scopeForOrganization()` and `DocumentPolicy`.
+>   - **During AI Inference**: Document text is transmitted to enterprise APIs (Cerebras, Qwen Cloud DashScope, Groq) under zero-training / zero-retention API policies and is excluded from operational logs.
+>   - **In the Shared RAG Knowledge Base**: `LawAutoPopulationService` strips tenant PII before storing statutory references in `law_embeddings`.
+>   - **Retention & Erasure**: Free-tier documents are automatically purged after 7 days (`prune:free-documents`), and any user can trigger immediate cascading self-deletion via `DeleteAccountAction`.
+
+### Q8: What real benefit does Auditor-IA offer over using a commercial LLM directly (e.g., ChatGPT or Claude)?
+> **Answer**: While a general-purpose commercial LLM can summarize pasted text, it lacks the governance, legal specialization, and enterprise workflow required for real-world legal operations in Chile:
+> 1. **Multi-Tenant Isolation & Auditability**: Commercial chat interfaces lack organizational tenant boundaries, `DocumentPolicy` RBAC, SHA-256 file integrity tracking, and immutable `prompt_metadata` / `credit_transactions` audit trails.
+> 2. **Structured Document Parsing + Deterministic JSON Schemas**: Auditor-IA decomposes complex PDFs/DOCX via the Unstructured API (preserving tables, titles, and lists) and locks LLM outputs into validated JSON schemas (`full_summary`, `clause_analysis`, `risk_assessment`, `recommendation`, `explanation`)—eliminating conversational drift.
+> 3. **Chilean Statutory RAG with Version Resolution**: Unlike generic models that may confuse foreign jurisdictions or outdated laws, `RagRetrievalService` and `LawVersionResolverService` ground prompts in Chilean statutes (`law_embeddings`), distinguishing between *vigente* and historical versions of a law.
+> 4. **Contextual Multi-Document Analysis**: Users can attach annexes, addendums, or powers of attorney (`AnalysisSupportingDocument`) to cross-evaluate clauses against the primary contract without hitting manual copy-paste token limits.
+> 5. **Cost & Privacy Governance**: Organizations control usage via an atomic AI credit ledger (`AiCreditService`), route free vs. pro workloads across cost-optimized providers, and avoid consumer chat data-training risks.
+
+### Q9: How does the RAG Knowledge Base prevent "hallucinated laws" or tenant PII from polluting `law_embeddings`?
+> **Answer**: Auditor-IA enforces a multi-stage quality and privacy gate before any statutory knowledge enters `law_embeddings`:
+> 1. **Confidence Gate**: `DocumentAnalysisObserver` only dispatches `PopulateLawEmbeddingsJob` when an analysis is `processed`, contains `referencias_normativas_extraidas`, and meets the minimum confidence threshold (`>= 0.80`).
+> 2. **PII Sanitization & Deduplication**: `LawAutoPopulationService` sanitizes tenant-identifying details, normalizes canonical law codes (`LawVersionResolverService`), and deduplicates against existing records using both exact SHA-256 content hashes and a `0.92` cosine similarity threshold.
+> 3. **Provenance & Source Hierarchy**: Every vector record tracks `source` (`official_bcn`, `llm_autopopulated`, `manual_verified`), `source_analysis_id`, `source_llm_provider`, `source_llm_model`, and `effective_from`/`effective_until` dates, ensuring full traceability and allowing verified official texts to take precedence.
+
+### Q10: How does the platform prevent database and queue bottlenecks as tenant volume scales?
+> **Answer**: Scalability is addressed across three layers:
+> 1. **Database-Level Aggregations & Indexing**: `DashboardMetricsService` pushes metric aggregations directly to PostgreSQL rather than hydrating Eloquent collections in PHP memory, while `pgvector` uses an HNSW cosine index for sub-linear vector similarity lookups.
+> 2. **Queue Segmentation**: Heavy workloads are decoupled into dedicated queues (`documents` for Unstructured parsing, `analysis` for LLM inference, `embeddings` for RAG auto-population, and `default` for notifications) with exponential backoff retries (`30s`, `120s`, `300s`).
+> 3. **Connection Pooling & Automated Pruning**: In cloud deployments, Supavisor transaction pooling (port `6543`) prevents connection exhaustion, and `prune:free-documents` keeps storage and table growth bounded by removing expired free-tier artifacts after 7 days.
 
 ---
 

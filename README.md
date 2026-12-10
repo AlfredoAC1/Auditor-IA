@@ -175,4 +175,4 @@ Todas las rutas bajo `/api/v1` requieren autenticación Bearer mediante **Larave
 
 ## Licencia
 
-Este proyecto está licenciado bajo la licencia [MIT](https://opensource.org/licenses/MIT).
+Este proyecto está licenciado bajo la licencia [MIT](https://opensource.org/licenses/MIT)

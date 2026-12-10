@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\LLM;
 
+use App\DTOs\RAG\RetrievedLawContextDTO;
 use App\Enums\AnalysisType;
 use App\Models\Document;
 use App\Models\DocumentAnalysis;
@@ -37,6 +38,7 @@ final class LlmPromptBuilder
         string $documentContent,
         AnalysisType $analysisType,
         Document $document,
+        ?RetrievedLawContextDTO $ragContext = null,
     ): string {
         $contextParts = [];
 
@@ -52,8 +54,12 @@ final class LlmPromptBuilder
             ? "CONTEXTO:\n".implode("\n", $contextParts)."\n\n"
             : '';
 
+        $ragSection = ($ragContext !== null && ! $ragContext->isEmpty())
+            ? "{$ragContext->promptBlock}\n\n"
+            : '';
+
         return <<<PROMPT
-{$contextHeader}DOCUMENTO A ANALIZAR:
+{$contextHeader}{$ragSection}DOCUMENTO A ANALIZAR:
 
 {$documentContent}
 
@@ -72,6 +78,7 @@ PROMPT;
         DocumentAnalysis $existingAnalysis,
         array $supportingParts,
         AnalysisType $analysisType,
+        ?RetrievedLawContextDTO $ragContext = null,
     ): string {
         // Primary document block
         $primaryHeader = "DOCUMENTO PRINCIPAL: {$primaryDocument->original_filename}";
@@ -111,6 +118,9 @@ PROMPT;
 
         $sep = str_repeat('=', 60);
         $type = $analysisType->label();
+        $ragSection = ($ragContext !== null && ! $ragContext->isEmpty())
+            ? "\n\n{$ragContext->promptBlock}"
+            : '';
 
         return <<<PROMPT
 CONTEXTO DEL ANÁLISIS:
@@ -126,7 +136,7 @@ Este es un análisis de tipo "{$type}" que incorpora el contexto de un análisis
 ANÁLISIS PREVIO (resumen)
 {$sep}
 
-{$priorSummary}{$supportingBlock}
+{$priorSummary}{$supportingBlock}{$ragSection}
 
 {$sep}
 INSTRUCCIÓN
@@ -160,6 +170,21 @@ REGLAS DE RESPUESTA:
 - NO inventes leyes ni artículos que no existan.
 - Si no tienes certeza sobre un punto legal, indícalo explícitamente.
 - NUNCA des asesoría legal definitiva — siempre recomienda consultar con un abogado para decisiones importantes.
+
+EXTRACCIÓN PARA BASE DE CONOCIMIENTO NORMATIVO (RAG):
+- Incluye SIEMPRE en la raíz de tu JSON el campo opcional "referencias_normativas_extraidas" (máximo 8 elementos) solo con las leyes o artículos chilenos sobre los que tengas alta certeza normativa.
+- Cada objeto debe seguir esta estructura:
+  {
+    "identificador_ley": "Ley 21.663",
+    "nombre_ley": "Ley Marco de Ciberseguridad",
+    "articulo": "Art. 5 (o null si es general)",
+    "version_ley": "Vigente 2024 (o versión histórica si el documento cita una norma anterior)",
+    "fecha_vigencia_desde": "YYYY-MM-DD o null",
+    "fecha_vigencia_hasta": "YYYY-MM-DD o null si sigue vigente",
+    "es_version_vigente": true,
+    "resumen_normativo": "Explicación jurídica objetiva y general de la norma (ESTRICTAMENTE SIN nombres de partes, RUTs ni datos privados del documento).",
+    "confianza": 0.90
+  }
 PROMPT;
     }
 

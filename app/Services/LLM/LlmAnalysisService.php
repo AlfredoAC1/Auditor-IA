@@ -13,6 +13,7 @@ use App\Services\LLM\Providers\LlmProviderAdapterInterface;
 use App\Services\LLM\Providers\LlmProviderConfig;
 use App\Services\LLM\Providers\OpenAiCompatibleAdapter;
 use App\Services\LLM\Providers\RateLimitedAdapter;
+use App\Services\RAG\RagRetrievalService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
 
@@ -30,6 +31,7 @@ final class LlmAnalysisService implements LLMAnalysisServiceInterface
 {
     public function __construct(
         private readonly LlmPromptBuilder $promptBuilder,
+        private readonly ?RagRetrievalService $ragRetrieval = null,
     ) {}
 
     // ---------------------------------------------------------------
@@ -68,9 +70,10 @@ final class LlmAnalysisService implements LLMAnalysisServiceInterface
         $this->guardApiKey($config);
 
         $documentContent = $this->truncateContent($documentContent);
+        $ragContext = $this->ragRetrieval?->retrieveForDocument($documentContent, $document);
 
         $systemPrompt = $this->promptBuilder->buildSystemPrompt($analysisType);
-        $userPrompt = $this->promptBuilder->buildUserPrompt($documentContent, $analysisType, $document);
+        $userPrompt = $this->promptBuilder->buildUserPrompt($documentContent, $analysisType, $document, $ragContext);
 
         $adapter = $this->resolveAdapter($config);
         $response = $adapter->complete($systemPrompt, $userPrompt, $config, $document->id);
@@ -92,6 +95,7 @@ final class LlmAnalysisService implements LLMAnalysisServiceInterface
                 'provider' => $config->provider,
                 'temperature' => $config->temperature,
                 'max_tokens' => $config->maxTokens,
+                'rag_context' => $ragContext?->auditMetadata ?? ['rag_enabled' => false, 'retrieved_count' => 0],
             ],
         ];
     }
@@ -154,6 +158,8 @@ final class LlmAnalysisService implements LLMAnalysisServiceInterface
             ];
         }
 
+        $ragContext = $this->ragRetrieval?->retrieveForDocument($primaryContent, $primaryDocument);
+
         $systemPrompt = $this->promptBuilder->buildSystemPrompt($analysisType);
         $userPrompt = $this->promptBuilder->buildContextualUserPrompt(
             primaryDocument: $primaryDocument,
@@ -161,6 +167,7 @@ final class LlmAnalysisService implements LLMAnalysisServiceInterface
             existingAnalysis: $existingAnalysis,
             supportingParts: $supportingParts,
             analysisType: $analysisType,
+            ragContext: $ragContext,
         );
 
         Log::info("LLM [{$config->provider}] contextual analysis started.", [
@@ -196,6 +203,7 @@ final class LlmAnalysisService implements LLMAnalysisServiceInterface
                 'prior_analysis_id' => $existingAnalysis->id,
                 'supporting_document_count' => count($supportingParts),
                 'skipped_documents' => $skippedDocuments,
+                'rag_context' => $ragContext?->auditMetadata ?? ['rag_enabled' => false, 'retrieved_count' => 0],
             ],
         ];
     }

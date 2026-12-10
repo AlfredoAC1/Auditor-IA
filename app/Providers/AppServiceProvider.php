@@ -4,20 +4,29 @@ declare(strict_types=1);
 
 namespace App\Providers;
 
+use App\Contracts\Embeddings\EmbeddingServiceInterface;
 use App\Contracts\LLM\LLMAnalysisServiceInterface;
+use App\Models\DocumentAnalysis;
+use App\Observers\DocumentAnalysisObserver;
 use App\Services\Dashboard\DashboardMetricsService;
 use App\Services\Documents\DocumentParsingService;
 use App\Services\Documents\DocumentProcessingDispatcher;
 use App\Services\Documents\DocumentStorageService;
+use App\Services\Embeddings\OpenAiCompatibleEmbeddingService;
 use App\Services\LLM\LlmAnalysisService;
 use App\Services\LLM\LlmPromptBuilder;
 use App\Services\LLM\LlmServiceResolver;
 use App\Services\LLM\ProLLMAnalysisService;
 use App\Services\LLM\ProLlmPromptBuilder;
+use App\Services\RAG\LawAutoPopulationService;
+use App\Services\RAG\LawEmbeddingRepository;
+use App\Services\RAG\LawVersionResolverService;
+use App\Services\RAG\RagRetrievalService;
 use App\Services\System\ExternalServiceHealthService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
@@ -38,6 +47,13 @@ class AppServiceProvider extends ServiceProvider
         $this->app->singleton(LlmPromptBuilder::class);
         $this->app->singleton(ProLlmPromptBuilder::class);
 
+        // Embeddings & RAG services
+        $this->app->singleton(EmbeddingServiceInterface::class, OpenAiCompatibleEmbeddingService::class);
+        $this->app->singleton(LawVersionResolverService::class);
+        $this->app->singleton(LawEmbeddingRepository::class);
+        $this->app->singleton(RagRetrievalService::class);
+        $this->app->singleton(LawAutoPopulationService::class);
+
         // Free tier LLM analysis service (Cerebras GPT-OSS 20B exclusive)
         $this->app->singleton(LlmAnalysisService::class);
 
@@ -52,7 +68,7 @@ class AppServiceProvider extends ServiceProvider
             /** @var LlmServiceResolver $resolver */
             $resolver = $app->make(LlmServiceResolver::class);
 
-            return $resolver->resolveForUser(\Illuminate\Support\Facades\Auth::user());
+            return $resolver->resolveForUser(Auth::user());
         });
     }
 
@@ -64,6 +80,8 @@ class AppServiceProvider extends ServiceProvider
         // Enforce strict Eloquent safety in non-production environments
         // Prevents lazy loading, silently discarded mass assignments, and accessing missing attributes.
         Model::shouldBeStrict(! $this->app->environment('production'));
+
+        DocumentAnalysis::observe(DocumentAnalysisObserver::class);
 
         RateLimiter::for('api', function (Request $request) {
             return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());

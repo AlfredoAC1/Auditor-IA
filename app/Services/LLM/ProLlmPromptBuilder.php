@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\LLM;
 
+use App\DTOs\RAG\RetrievedLawContextDTO;
 use App\Enums\AiModelTier;
 use App\Enums\AnalysisType;
 use App\Models\Document;
@@ -41,6 +42,7 @@ final class ProLlmPromptBuilder
         AnalysisType $analysisType,
         Document $document,
         AiModelTier $tier = AiModelTier::Standard,
+        ?RetrievedLawContextDTO $ragContext = null,
     ): string {
         $contextParts = [];
 
@@ -55,6 +57,9 @@ final class ProLlmPromptBuilder
         $contextParts[] = "Nivel de auditoría contratado: {$tier->label()} ({$tier->description()})";
 
         $contextHeader = "CONTEXTO DEL DOCUMENTO:\n".implode("\n", $contextParts)."\n\n";
+        $ragSection = ($ragContext !== null && ! $ragContext->isEmpty())
+            ? "{$ragContext->promptBlock}\n\n"
+            : '';
 
         $depthInstructions = match ($tier) {
             AiModelTier::Lightweight => 'Entrega un análisis conciso, directo y estructurado, identificando con claridad los puntos más críticos sin extenderte innecesariamente.',
@@ -64,7 +69,7 @@ final class ProLlmPromptBuilder
         };
 
         return <<<PROMPT
-{$contextHeader}DIRECTIVA DE PROFUNDIDAD ({$tier->label()}):
+{$contextHeader}{$ragSection}DIRECTIVA DE PROFUNDIDAD ({$tier->label()}):
 {$depthInstructions}
 
 DOCUMENTO A AUDITAR:
@@ -87,6 +92,7 @@ PROMPT;
         array $supportingParts,
         AnalysisType $analysisType = AnalysisType::ContextualSummary,
         AiModelTier $tier = AiModelTier::Standard,
+        ?RetrievedLawContextDTO $ragContext = null,
     ): string {
         $primaryHeader = "DOCUMENTO PRINCIPAL: {$primaryDocument->original_filename}";
         if ($primaryDocument->document_type !== null) {
@@ -123,6 +129,9 @@ PROMPT;
 
         $sep = str_repeat('=', 60);
         $type = $analysisType->label();
+        $ragSection = ($ragContext !== null && ! $ragContext->isEmpty())
+            ? "\n\n{$ragContext->promptBlock}"
+            : '';
 
         return <<<PROMPT
 AUDITORÍA CONTEXTUAL INTEGRADA ({$tier->label()}):
@@ -136,7 +145,7 @@ Este análisis integra el documento principal con anexos/documentos de apoyo y e
 {$sep}
 ANÁLISIS PREVIO DE REFERENCIA
 {$sep}
-{$priorSummary}{$supportingBlock}
+{$priorSummary}{$supportingBlock}{$ragSection}
 
 {$sep}
 INSTRUCCIÓN DE AUDITORÍA CONJUNTA ({$tier->label()})
@@ -161,6 +170,7 @@ MARCO LEGAL VIGENTE (CHILE):
 - Distingue claramente entre normas de orden público (inderogables por voluntad de las partes) y normas dispositivas.
 - Responde SIEMPRE en español chileno profesional, claro, riguroso y fundamentado.
 - Tu respuesta debe ser EXCLUSIVAMENTE un objeto JSON válido, sin bloques de código markdown añadidos en el exterior ni comentarios fuera del JSON.
+- Incluye en la raíz del JSON el campo "referencias_normativas_extraidas" (arreglo de hasta 8 objetos) únicamente para las leyes o artículos chilenos sobre los que tengas alta certeza normativa (formato: {"identificador_ley", "nombre_ley", "articulo", "version_ley", "fecha_vigencia_desde", "fecha_vigencia_hasta", "es_version_vigente", "resumen_normativo", "confianza"}). En "resumen_normativo" describe la norma de forma abstracta y general, SIN datos privados ni nombres de partes del documento analizado.
 
 PROMPT;
     }

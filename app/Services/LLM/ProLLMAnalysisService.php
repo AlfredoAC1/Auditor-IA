@@ -12,6 +12,7 @@ use App\Models\DocumentAnalysis;
 use App\Services\LLM\Providers\LlmProviderAdapterInterface;
 use App\Services\LLM\Providers\LlmProviderConfig;
 use App\Services\LLM\Providers\OpenAiCompatibleAdapter;
+use App\Services\RAG\RagRetrievalService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Log;
 
@@ -33,6 +34,7 @@ final class ProLLMAnalysisService implements LLMAnalysisServiceInterface
 {
     public function __construct(
         private readonly ProLlmPromptBuilder $promptBuilder,
+        private readonly ?RagRetrievalService $ragRetrieval = null,
     ) {}
 
     /**
@@ -67,9 +69,10 @@ final class ProLLMAnalysisService implements LLMAnalysisServiceInterface
         $this->guardApiKey($config);
 
         $documentContent = $this->truncateContent($documentContent, $tier);
+        $ragContext = $this->ragRetrieval?->retrieveForDocument($documentContent, $document);
 
         $systemPrompt = $this->promptBuilder->buildSystemPrompt($analysisType, $tier);
-        $userPrompt = $this->promptBuilder->buildUserPrompt($documentContent, $analysisType, $document, $tier);
+        $userPrompt = $this->promptBuilder->buildUserPrompt($documentContent, $analysisType, $document, $tier, $ragContext);
 
         Log::info('Pro LLM [qwen_cloud] analysis started.', [
             'document_id' => $document->id,
@@ -100,6 +103,7 @@ final class ProLLMAnalysisService implements LLMAnalysisServiceInterface
                 'provider' => 'qwen_cloud',
                 'temperature' => $config->temperature,
                 'max_tokens' => $config->maxTokens,
+                'rag_context' => $ragContext?->auditMetadata ?? ['rag_enabled' => false, 'retrieved_count' => 0],
             ],
         ];
     }
@@ -161,6 +165,8 @@ final class ProLLMAnalysisService implements LLMAnalysisServiceInterface
             ];
         }
 
+        $ragContext = $this->ragRetrieval?->retrieveForDocument($primaryContent, $primaryDocument);
+
         $systemPrompt = $this->promptBuilder->buildSystemPrompt($analysisType, $tier);
         $userPrompt = $this->promptBuilder->buildContextualUserPrompt(
             primaryDocument: $primaryDocument,
@@ -169,6 +175,7 @@ final class ProLLMAnalysisService implements LLMAnalysisServiceInterface
             supportingParts: $supportingParts,
             analysisType: $analysisType,
             tier: $tier,
+            ragContext: $ragContext,
         );
 
         Log::info('Pro LLM [qwen_cloud] contextual analysis started.', [
@@ -206,6 +213,7 @@ final class ProLLMAnalysisService implements LLMAnalysisServiceInterface
                 'prior_analysis_id' => $existingAnalysis->id,
                 'supporting_document_count' => count($supportingParts),
                 'skipped_documents' => $skippedDocuments,
+                'rag_context' => $ragContext?->auditMetadata ?? ['rag_enabled' => false, 'retrieved_count' => 0],
             ],
         ];
     }

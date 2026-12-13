@@ -1,56 +1,116 @@
 @extends('layouts.guest')
 
-@section('title', 'Auditor-IA — Analiza contratos con IA antes de firmar')
-@section('meta_description', 'Sube tus contratos PDF o DOCX y obtén análisis de riesgos, cláusulas y recomendaciones basados en la legislación chilena.')
+@section('title', 'Auditor-IA — Auditoría contractual con rigor jurídico')
+@section('meta_description', 'Sube contratos PDF o DOCX y obtén un análisis de cláusulas de riesgo, normativa chilena aplicable y acciones sugeridas, con trazabilidad completa.')
 
 @section('content')
-<div class="relative overflow-hidden bg-gunmetal-dark">
 
     {{-- Hero --}}
-    <section class="relative max-w-6xl mx-auto px-6 pt-20 pb-24 md:pt-28 md:pb-32 text-center">
-        <div class="inline-flex items-center gap-2 px-3 py-1.5 bg-navy-dark border border-icy/40 text-[12px] font-mono font-bold text-icy shadow-brutal-sm mb-8 uppercase tracking-wider">
-            <span class="w-1.5 h-1.5 bg-icy"></span>
-            Inteligencia artificial para documentos legales
-        </div>
+    <section class="border-b border-line">
+        <div class="max-w-6xl mx-auto px-6 pt-20 pb-24 md:pt-28 md:pb-28 grid gap-16 lg:grid-cols-[1.05fr_1fr] items-center">
+            <div class="flex flex-col gap-8">
+                <p class="text-sm text-ink-muted flex items-center gap-3">
+                    <span class="w-8 h-px bg-accent" aria-hidden="true"></span>
+                    Auditoría contractual · Legislación chilena
+                </p>
 
-        <h1 class="text-4xl md:text-6xl font-serif font-bold text-icy tracking-tight leading-[1.1] max-w-4xl mx-auto mb-6">
-            Entiende tus contratos
-            <span class="text-icy underline decoration-navy-dark underline-offset-8">antes de firmar</span>
-        </h1>
+                <h1 class="text-[2.75rem] leading-[1.05] md:text-6xl md:leading-[1.02]">
+                    Revise cada cláusula <em class="italic text-accent">antes</em> de firmar.
+                </h1>
 
-        <p class="text-lg md:text-xl font-mono text-icy/70 max-w-2xl mx-auto mb-10 leading-relaxed">
-            Sube contratos en PDF o DOCX y recibe un análisis claro de cláusulas, riesgos y recomendaciones según la legislación chilena.
-        </p>
+                <p class="text-lg text-ink-muted leading-relaxed max-w-xl">
+                    Auditor-IA analiza contratos en PDF o DOCX, identifica cláusulas de riesgo con su fundamento legal
+                    y propone acciones concretas. Cada documento queda aislado por organización y cada acción, registrada.
+                </p>
 
-        <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-            <a href="{{ ($isStaticDemo ?? false) ? route('demo.dashboard') : route('login') }}" class="w-full sm:w-auto px-8 py-4 bg-navy-dark hover:bg-navy-light border border-icy/40 text-[15px] font-mono font-bold text-icy shadow-brutal hover:-translate-x-px hover:-translate-y-px active:translate-x-px active:translate-y-px active:shadow-none transition-all uppercase tracking-wider">
-                {{ ($isStaticDemo ?? false) ? 'Explorar Demo Pro' : 'Analizar mi primer contrato' }}
-            </a>
-            <a href="#planes" class="w-full sm:w-auto px-8 py-4 bg-gunmetal-dark border-2 border-gunmetal hover:bg-navy-light text-[15px] font-mono font-bold text-icy shadow-brutal hover:-translate-x-px hover:-translate-y-px active:translate-x-px active:translate-y-px active:shadow-none transition-all uppercase tracking-wider">
-                Ver planes
-            </a>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <x-ui.button size="lg" :href="($isStaticDemo ?? false) ? route('demo.dashboard') : route('login')">
+                        {{ ($isStaticDemo ?? false) ? 'Explorar Demo Pro' : 'Analizar mi primer contrato' }}
+                    </x-ui.button>
+                    <x-ui.button size="lg" variant="secondary" href="#como-funciona">Ver cómo funciona</x-ui.button>
+                </div>
+
+                <p class="text-xs text-ink-subtle">3 documentos gratis al mes · Sin tarjeta de crédito</p>
+            </div>
+
+            {{-- Document excerpt: shows precision instead of illustration --}}
+            <figure class="relative" aria-label="Ejemplo de cláusula auditada">
+                <div class="bg-surface border border-line rounded-lg">
+                    <div class="flex items-center justify-between px-6 py-3.5 border-b border-line">
+                        <span class="text-xs text-ink-muted">Contrato de Arrendamiento · Página 3 de 9</span>
+                        <x-ui.badge tone="risk" dot>2 riesgos</x-ui.badge>
+                    </div>
+                    <div class="px-6 md:px-8 py-7 flex flex-col gap-5 text-[15px] leading-relaxed text-ink">
+                        <p><span class="font-semibold">Cláusula Sexta.</span> <span class="text-ink-muted">El arrendatario se obliga a pagar la renta dentro de los primeros cinco días de cada mes, mediante transferencia electrónica.</span></p>
+                        <p class="relative -mx-3 px-3 py-2 rounded-md bg-risk-soft border-l-2 border-risk">
+                            <span class="font-semibold">Cláusula Séptima.</span>
+                            El contrato se renovará automáticamente por períodos iguales y sucesivos, y el arrendatario
+                            renuncia a solicitar la restitución de la garantía hasta transcurridos doce meses desde su término.
+                        </p>
+                        <p class="text-ink-muted">La parte arrendadora podrá ingresar al inmueble previo aviso de veinticuatro horas.</p>
+                    </div>
+                </div>
+                <figcaption class="mt-4 lg:mt-0 lg:absolute lg:-bottom-10 lg:-left-10 lg:w-80 bg-surface border border-line rounded-lg p-5 shadow-hairline">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-medium text-risk">Riesgo alto</span>
+                        <span class="font-mono text-[11px] text-ink-muted">Art. 1545 CC · Ley 18.101</span>
+                    </div>
+                    <p class="text-sm text-ink leading-snug">La renuncia anticipada a la restitución de la garantía desequilibra las obligaciones de las partes. Se sugiere acotar el plazo de devolución.</p>
+                </figcaption>
+            </figure>
         </div>
     </section>
 
-    {{-- How it works --}}
-    <section id="como-funciona" class="relative max-w-6xl mx-auto px-6 pb-24 scroll-mt-24">
-        <div class="text-center mb-12">
-            <h2 class="text-2xl md:text-3xl font-serif font-bold text-icy tracking-tight mb-3">Cómo funciona</h2>
-            <p class="font-mono text-icy/70 text-[15px]">Tres pasos para entender cualquier documento legal</p>
-        </div>
-
-        <div class="grid md:grid-cols-3 gap-6">
+    {{-- Credibility strip --}}
+    <section class="border-b border-line bg-surface">
+        <dl class="max-w-6xl mx-auto px-6 grid sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-line">
             @foreach ([
-                ['step' => '01', 'title' => 'Sube tu documento', 'desc' => 'Arrastra un PDF o DOCX de tu contrato, arriendo, NDA u otro documento legal.'],
-                ['step' => '02', 'title' => 'Procesamiento inteligente', 'desc' => 'Extraemos el texto, lo analizamos con IA y lo cruzamos con el marco legal chileno.'],
-                ['step' => '03', 'title' => 'Recibe tu informe', 'desc' => 'Obtén un resumen en lenguaje simple, riesgos identificados y recomendaciones accionables.'],
-            ] as $feature)
-            <div class="bg-gunmetal-card border-2 border-gunmetal p-8 flex flex-col gap-4 shadow-brutal">
-                <span class="text-[13px] font-mono font-bold text-icy uppercase tracking-widest">{{ $feature['step'] }}</span>
-                <h3 class="text-lg font-serif font-bold text-icy">{{ $feature['title'] }}</h3>
-                <p class="text-[14px] font-sans text-icy/80 leading-relaxed">{{ $feature['desc'] }}</p>
-            </div>
+                ['Marco normativo', 'Código Civil, Ley 19.496, Ley 19.628 y Código del Trabajo.'],
+                ['Trazabilidad', 'Cada carga, análisis y eliminación queda registrada.'],
+                ['Confidencialidad', 'Almacenamiento privado y aislamiento por organización.'],
+            ] as [$term, $description])
+                <div class="py-8 sm:px-8 first:sm:pl-0 last:sm:pr-0">
+                    <dt class="text-sm font-semibold text-ink mb-1">{{ $term }}</dt>
+                    <dd class="text-sm text-ink-muted leading-relaxed">{{ $description }}</dd>
+                </div>
             @endforeach
+        </dl>
+    </section>
+
+    {{-- How it works: interactive walkthrough --}}
+    <section id="como-funciona" class="scroll-mt-20 py-24 md:py-28 border-b border-line">
+        <div class="max-w-6xl mx-auto px-6">
+            <div class="max-w-2xl mb-14">
+                <p class="text-sm text-ink-muted mb-4">Cómo funciona</p>
+                <h2 class="text-4xl md:text-5xl leading-tight mb-5">Del borrador al criterio fundado.</h2>
+                <p class="text-lg text-ink-muted leading-relaxed">Cuatro etapas, el mismo flujo que utiliza la plataforma con sus contratos.</p>
+            </div>
+
+            <x-landing.audit-walkthrough />
+        </div>
+    </section>
+
+    {{-- Security & traceability --}}
+    <section id="seguridad" class="scroll-mt-20 py-24 md:py-28 border-b border-line">
+        <div class="max-w-6xl mx-auto px-6 grid gap-14 lg:grid-cols-[1fr_1.4fr]">
+            <div>
+                <p class="text-sm text-ink-muted mb-4">Seguridad y trazabilidad</p>
+                <h2 class="text-4xl md:text-5xl leading-tight mb-5">Diseñado para documentos que no pueden filtrarse.</h2>
+                <p class="text-ink-muted leading-relaxed">Sus contratos no se comercializan ni se utilizan para entrenar modelos públicos.</p>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-px bg-line border border-line rounded-lg overflow-hidden">
+                @foreach ([
+                    ['Aislamiento multi-tenant', 'Cada consulta se acota a su organización. Ningún usuario accede a documentos de otra.'],
+                    ['Almacenamiento privado', 'Los archivos se guardan fuera del directorio público y se sirven solo a usuarios autorizados.'],
+                    ['Registro de auditoría', 'Cargas, análisis y eliminaciones quedan registradas con usuario, organización y fecha.'],
+                    ['Procesamiento asíncrono', 'La extracción y el análisis se ejecutan en colas dedicadas; el estado de cada documento se actualiza en tiempo real.'],
+                ] as [$title, $body])
+                    <div class="bg-surface p-7">
+                        <h3 class="text-[15px] mb-2">{{ $title }}</h3>
+                        <p class="text-sm text-ink-muted leading-relaxed">{{ $body }}</p>
+                    </div>
+                @endforeach
+            </div>
         </div>
     </section>
 
@@ -58,32 +118,23 @@
     <x-pricing-section />
 
     {{-- Final CTA --}}
-    <section class="relative max-w-6xl mx-auto px-6 pb-24">
-        <div class="bg-gunmetal-card border-2 border-gunmetal p-10 md:p-14 text-center shadow-brutal">
-            <h2 class="text-2xl md:text-3xl font-serif font-bold text-icy tracking-tight mb-4">
-                Protege tus decisiones legales
-            </h2>
-            <p class="font-mono text-icy/70 text-[15px] max-w-xl mx-auto mb-8">
-                Comienza gratis con 3 documentos al mes. Escala a Pro o Lifetime cuando necesites más capacidad.
-            </p>
-            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                @if($isStaticDemo ?? false)
-                    <a href="{{ route('demo.dashboard') }}" class="inline-flex px-8 py-4 bg-navy-dark hover:bg-navy-light border border-icy/40 text-[15px] font-mono font-bold text-icy shadow-brutal hover:-translate-x-px hover:-translate-y-px active:translate-x-px active:translate-y-px active:shadow-none transition-all uppercase tracking-wider">
-                        Ir al Dashboard Demo Pro
-                    </a>
-                @else
-                    <a href="{{ route('register') }}" class="inline-flex px-8 py-4 bg-navy-dark hover:bg-navy-light border border-icy/40 text-[15px] font-mono font-bold text-icy shadow-brutal hover:-translate-x-px hover:-translate-y-px active:translate-x-px active:translate-y-px active:shadow-none transition-all uppercase tracking-wider">
-                        Crear cuenta gratis
-                    </a>
-                    <a href="{{ route('dashboard') }}" class="inline-flex px-8 py-4 bg-gunmetal-dark border-2 border-gunmetal hover:bg-navy-light text-[15px] font-mono font-bold text-icy shadow-brutal hover:-translate-x-px hover:-translate-y-px active:translate-x-px active:translate-y-px active:shadow-none transition-all uppercase tracking-wider">
-                        Ir al panel
-                    </a>
-                @endif
-            </div>
+    <section class="pb-24 md:pb-28">
+        <div class="max-w-6xl mx-auto px-6">
+            <x-ui.card padding="lg" class="md:p-14 grid gap-8 md:grid-cols-[1.5fr_auto] md:items-center">
+                <div>
+                    <h2 class="text-3xl md:text-4xl leading-tight mb-3">Proteja sus decisiones contractuales.</h2>
+                    <p class="text-ink-muted max-w-xl">Comience gratis con 3 documentos al mes. Escale a Pro o Lifetime cuando necesite más capacidad.</p>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    @if ($isStaticDemo ?? false)
+                        <x-ui.button size="lg" :href="route('demo.dashboard')">Ir al Dashboard Demo Pro</x-ui.button>
+                    @else
+                        <x-ui.button size="lg" :href="route('register')">Crear cuenta gratis</x-ui.button>
+                        <x-ui.button size="lg" variant="secondary" :href="route('dashboard')">Ir al panel</x-ui.button>
+                    @endif
+                </div>
+            </x-ui.card>
         </div>
     </section>
 
-</div>
 @endsection
-
-

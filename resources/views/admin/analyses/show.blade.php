@@ -5,99 +5,94 @@
 @section('content')
 <div class="p-6 md:p-8 lg:p-10 flex flex-col gap-8 max-w-5xl mx-auto w-full">
 
-    {{-- Header --}}
-    <header class="flex flex-col gap-1 pb-4 border-b-2 border-gunmetal">
-        <div class="flex items-center gap-3">
-            <a href="{{ route('admin.analyses.index') }}" class="text-icy/60 hover:text-icy text-[13px] font-mono">← Auditoría de Análisis</a>
-            <span class="text-icy/40">/</span>
-            <h1 class="text-xl md:text-2xl font-serif font-bold text-icy tracking-tight">Inspección de Análisis</h1>
+    <header class="flex flex-col gap-1 pb-5 border-b border-line">
+        <div class="flex items-center gap-2 text-sm">
+            <a href="{{ route('admin.analyses.index') }}" class="text-ink-muted hover:text-ink transition-colors">&larr; Auditoría de Análisis</a>
+            <span class="text-ink-subtle">/</span>
+            <span class="text-ink-muted">Detalle</span>
         </div>
-        <p class="text-[12px] font-mono text-icy/70">ID: {{ $analysis->id }} · Versión: {{ $analysis->version }}</p>
+        <h1 class="text-3xl tracking-tight">Inspección de Análisis</h1>
+        <p class="font-mono text-xs text-ink-muted">ID: {{ $analysis->id }} · Versión: {{ $analysis->version }}</p>
     </header>
 
-    {{-- Metadata Summary Grid --}}
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <div class="bg-gunmetal-card border-2 border-gunmetal p-4 shadow-brutal flex flex-col">
-            <span class="text-[11px] font-mono text-icy/60 uppercase">Documento</span>
-            <span class="font-bold text-icy text-[13px] truncate" title="{{ $analysis->document?->original_filename }}">
+        <x-ui.card padding="sm" class="flex flex-col gap-1">
+            <span class="text-xs text-ink-muted">Documento</span>
+            <span class="font-medium text-ink text-sm truncate" title="{{ $analysis->document?->original_filename }}">
                 {{ $analysis->document?->original_filename ?? '—' }}
             </span>
-        </div>
+        </x-ui.card>
 
-        <div class="bg-gunmetal-card border-2 border-gunmetal p-4 shadow-brutal flex flex-col">
-            <span class="text-[11px] font-mono text-icy/60 uppercase">Tipo de Análisis</span>
-            <span class="font-bold text-icy text-[13px]">
-                {{ $analysis->analysis_type->label() }}
-            </span>
-        </div>
+        <x-ui.card padding="sm" class="flex flex-col gap-1">
+            <span class="text-xs text-ink-muted">Tipo de Análisis</span>
+            <span class="font-medium text-ink text-sm">{{ $analysis->analysis_type->label() }}</span>
+        </x-ui.card>
 
-        <div class="bg-gunmetal-card border-2 border-gunmetal p-4 shadow-brutal flex flex-col">
-            <span class="text-[11px] font-mono text-icy/60 uppercase">Modelo LLM</span>
-            <span class="font-bold text-icy text-[13px] truncate">
+        <x-ui.card padding="sm" class="flex flex-col gap-1">
+            <span class="text-xs text-ink-muted">Modelo LLM</span>
+            <span class="font-mono font-medium text-ink text-xs truncate">
                 {{ $analysis->llm_model }} ({{ $analysis->llm_provider }})
             </span>
-        </div>
+        </x-ui.card>
 
-        <div class="bg-gunmetal-card border-2 border-gunmetal p-4 shadow-brutal flex flex-col">
-            <span class="text-[11px] font-mono text-icy/60 uppercase">Tokens Consumidos</span>
-            <span class="font-bold text-icy text-[13px]">
+        <x-ui.card padding="sm" class="flex flex-col gap-1">
+            <span class="text-xs text-ink-muted">Tokens Consumidos</span>
+            <span class="font-mono font-medium text-ink text-xs">
                 {{ number_format($analysis->totalTokens()) }} (In: {{ number_format($analysis->input_tokens) }} / Out: {{ number_format($analysis->output_tokens) }})
             </span>
-        </div>
+        </x-ui.card>
     </div>
 
-    {{-- Performance & Traceability Details --}}
-    <div class="bg-gunmetal-card border-2 border-gunmetal p-5 shadow-brutal flex flex-col gap-3">
-        <h2 class="text-sm font-serif font-bold text-icy uppercase tracking-wider border-b border-gunmetal pb-2">Trazabilidad Técnica</h2>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-[12.5px] font-mono">
+    <x-ui.card padding="md" class="flex flex-col gap-4">
+        <h2 class="text-xl tracking-tight border-b border-line pb-3">Trazabilidad Técnica</h2>
+        <dl class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
             <div>
-                <span class="text-icy/60 block">Organización:</span>
-                <span class="text-icy font-bold">{{ $analysis->organization?->name }} (ID: {{ $analysis->organization_id }})</span>
+                <dt class="text-xs text-ink-subtle">Organización</dt>
+                <dd class="font-medium text-ink">{{ $analysis->organization?->name }} <span class="font-mono text-xs text-ink-muted">(ID: {{ $analysis->organization_id }})</span></dd>
             </div>
             <div>
-                <span class="text-icy/60 block">Solicitado por:</span>
-                <span class="text-icy font-bold">{{ $analysis->requester?->name ?? 'Sistema' }} ({{ $analysis->requester?->email }})</span>
+                <dt class="text-xs text-ink-subtle">Solicitado por</dt>
+                <dd class="font-medium text-ink">{{ $analysis->requester?->name ?? 'Sistema' }} <span class="text-xs text-ink-muted">({{ $analysis->requester?->email }})</span></dd>
             </div>
             <div>
-                <span class="text-icy/60 block">Tiempo de Ejecución:</span>
-                <span class="text-icy font-bold">{{ $analysis->processing_time_ms ? number_format($analysis->processing_time_ms / 1000, 2) . ' segundos' : '—' }}</span>
+                <dt class="text-xs text-ink-subtle">Tiempo de Ejecución</dt>
+                <dd class="font-mono text-sm font-medium text-ink">{{ $analysis->processing_time_ms ? number_format($analysis->processing_time_ms / 1000, 2) . ' segundos' : '—' }}</dd>
             </div>
             <div>
-                <span class="text-icy/60 block">Puntaje de Confianza:</span>
-                <span class="text-icy font-bold">{{ $analysis->confidence_score !== null ? number_format((float) $analysis->confidence_score * 100, 0) . '%' : 'N/A' }}</span>
+                <dt class="text-xs text-ink-subtle">Puntaje de Confianza</dt>
+                <dd class="font-mono text-sm font-medium text-ink">{{ $analysis->confidence_score !== null ? number_format((float) $analysis->confidence_score * 100, 0) . '%' : 'N/A' }}</dd>
             </div>
             <div>
-                <span class="text-icy/60 block">Fecha y Hora:</span>
-                <span class="text-icy font-bold">{{ $analysis->created_at?->toIso8601String() }}</span>
+                <dt class="text-xs text-ink-subtle">Fecha y Hora</dt>
+                <dd class="font-mono text-xs font-medium text-ink">{{ $analysis->created_at?->toIso8601String() }}</dd>
             </div>
             <div>
-                <span class="text-icy/60 block">Documentos de Apoyo:</span>
-                <span class="text-icy font-bold">{{ $analysis->supportingDocuments->count() }} adjuntos</span>
+                <dt class="text-xs text-ink-subtle">Documentos de Apoyo</dt>
+                <dd class="font-medium text-ink">{{ $analysis->supportingDocuments->count() }} adjuntos</dd>
             </div>
-        </div>
-    </div>
+        </dl>
+    </x-ui.card>
 
-    {{-- Structured JSON Content --}}
-    <div class="bg-gunmetal-card border-2 border-gunmetal p-5 shadow-brutal flex flex-col gap-3">
-        <div class="flex items-center justify-between border-b border-gunmetal pb-2">
-            <h2 class="text-sm font-serif font-bold text-icy uppercase tracking-wider">Contenido Estructurado Generado (JSON)</h2>
-            <button 
-                type="button" 
-                onclick="navigator.clipboard.writeText(document.getElementById('analysis-json-content').innerText); alert('JSON copiado al portapapeles');" 
-                class="text-[11px] font-mono text-icy/70 hover:text-icy underline"
+    <x-ui.card padding="md" class="flex flex-col gap-4">
+        <div class="flex items-center justify-between border-b border-line pb-3">
+            <h2 class="text-xl tracking-tight">Contenido Estructurado Generado (JSON)</h2>
+            <x-ui.button
+                size="sm"
+                variant="secondary"
+                onclick="navigator.clipboard.writeText(document.getElementById('analysis-json-content').innerText); alert('JSON copiado al portapapeles');"
+                class="cursor-pointer"
             >
                 Copiar JSON
-            </button>
+            </x-ui.button>
         </div>
-        <pre id="analysis-json-content" class="bg-navy-dark p-4 border border-gunmetal text-icy text-[12px] font-mono overflow-x-auto max-h-96 whitespace-pre-wrap selection:bg-icy selection:text-black">@json($analysis->content, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)</pre>
-    </div>
+        <pre id="analysis-json-content" class="bg-canvas p-4 border border-line rounded-md text-ink text-xs font-mono overflow-x-auto max-h-96 whitespace-pre-wrap">@json($analysis->content, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)</pre>
+    </x-ui.card>
 
-    {{-- Prompt Metadata (if any) --}}
     @if(!empty($analysis->prompt_metadata))
-        <div class="bg-gunmetal-card border-2 border-gunmetal p-5 shadow-brutal flex flex-col gap-3">
-            <h2 class="text-sm font-serif font-bold text-icy uppercase tracking-wider border-b border-gunmetal pb-2">Metadata de Prompt y RAG</h2>
-            <pre class="bg-navy-dark p-4 border border-gunmetal text-icy text-[12px] font-mono overflow-x-auto max-h-64 whitespace-pre-wrap">@json($analysis->prompt_metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)</pre>
-        </div>
+        <x-ui.card padding="md" class="flex flex-col gap-4">
+            <h2 class="text-xl tracking-tight border-b border-line pb-3">Metadata de Prompt y RAG</h2>
+            <pre class="bg-canvas p-4 border border-line rounded-md text-ink text-xs font-mono overflow-x-auto max-h-64 whitespace-pre-wrap">@json($analysis->prompt_metadata, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)</pre>
+        </x-ui.card>
     @endif
 
 </div>

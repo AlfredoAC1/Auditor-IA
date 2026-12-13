@@ -77,8 +77,10 @@ class BuildStaticDemoCommand extends Command
     {
         File::copyDirectory(public_path('build'), $outputDir.DIRECTORY_SEPARATOR.'build');
 
-        if (File::isDirectory(public_path('images'))) {
-            File::copyDirectory(public_path('images'), $outputDir.DIRECTORY_SEPARATOR.'images');
+        foreach (['images', 'media'] as $assetDirectory) {
+            if (File::isDirectory(public_path($assetDirectory))) {
+                File::copyDirectory(public_path($assetDirectory), $outputDir.DIRECTORY_SEPARATOR.$assetDirectory);
+            }
         }
 
         foreach (['favicon.ico', 'robots.txt'] as $rootAsset) {

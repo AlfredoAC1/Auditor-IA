@@ -6,23 +6,23 @@
 <div class="p-6 md:p-8 lg:p-10 flex flex-col gap-8 max-w-4xl mx-auto w-full">
 
     {{-- Header --}}
-    <header class="flex flex-col gap-1 pb-4 border-b-2 border-gunmetal">
-        <h1 class="text-2xl md:text-3xl font-serif font-bold text-icy tracking-tight">Configuración</h1>
-        <p class="text-[13px] font-mono text-icy/70">Administra tu cuenta, seguridad y preferencias</p>
+    <header class="flex flex-col gap-1 pb-5 border-b border-line">
+        <h1 class="text-3xl tracking-tight">Configuración</h1>
+        <p class="text-sm text-ink-muted">Administra tu cuenta, seguridad y preferencias</p>
     </header>
 
     {{-- Flash messages --}}
     @if(session('success'))
-        <div id="flash-success" class="bg-[#1B4332] border-2 border-gunmetal text-icy px-4 py-3.5 shadow-brutal-sm text-[13px] font-mono font-medium flex items-center gap-2">
-            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <div id="flash-success" class="bg-compliance-soft border border-compliance/20 text-compliance rounded-md px-4 py-3 text-sm flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
             </svg>
             {{ session('success') }}
         </div>
     @endif
     @if(session('error'))
-        <div id="flash-error" class="bg-navy-dark border-2 border-gunmetal text-icy px-4 py-3.5 shadow-brutal-sm text-[13px] font-mono font-medium flex items-center gap-2">
-            <svg class="w-4 h-4 shrink-0 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+        <div id="flash-error" class="bg-critical-soft border border-critical/25 text-critical rounded-md px-4 py-3 text-sm flex items-center gap-2.5">
+            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
             </svg>
             {{ session('error') }}
@@ -30,7 +30,7 @@
     @endif
 
     {{-- Tabs --}}
-    <div id="settings-tabs" class="flex flex-wrap gap-1 border-b-2 border-gunmetal">
+    <div id="settings-tabs" class="flex flex-wrap gap-1 border-b border-line">
         @foreach([
             ['profile',    'Perfil',      'M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z'],
             ['security',   'Seguridad',   'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z'],
@@ -40,10 +40,10 @@
             <button
                 id="tab-btn-{{ $key }}"
                 onclick="switchTab('{{ $key }}')"
-                class="settings-tab-btn flex items-center gap-2 px-4 py-2.5 text-[13px] font-mono font-bold uppercase tracking-wider transition-all border-b-2 -mb-0.5"
+                class="settings-tab-btn flex items-center gap-2 px-4 py-2.5 text-sm font-medium transition-colors border-b-2 -mb-px cursor-pointer"
                 data-tab="{{ $key }}"
             >
-                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="{{ $icon }}"/>
                 </svg>
                 {{ $label }}
@@ -51,78 +51,67 @@
         @endforeach
     </div>
 
-    {{-- ================================================================ --}}
     {{-- TAB: PERFIL --}}
-    {{-- ================================================================ --}}
     <div id="tab-profile" class="settings-tab flex flex-col gap-6">
 
-        {{-- Avatar card --}}
-        <section class="bg-gunmetal-card border-2 border-gunmetal p-6 flex flex-col gap-5 shadow-brutal">
+        <x-ui.card padding="md" class="flex flex-col gap-5">
             <div class="flex flex-col gap-1">
-                <h2 class="text-xl font-serif font-bold text-icy">Foto de perfil</h2>
-                <p class="text-[13px] font-mono text-icy/70">Formatos permitidos: JPG, PNG, WebP · Máximo 2 MB</p>
+                <h2 class="text-2xl tracking-tight">Foto de perfil</h2>
+                <p class="text-sm text-ink-muted">Formatos permitidos: JPG, PNG, WebP · Máximo 2 MB</p>
             </div>
 
             <div class="flex flex-col sm:flex-row items-start sm:items-center gap-6">
-                {{-- Current avatar / fallback --}}
                 <div class="relative group shrink-0">
                     @if($user->avatarUrl())
                         <img
                             id="avatar-preview"
                             src="{{ $user->avatarUrl() }}"
                             alt="Avatar de {{ $user->name }}"
-                            class="w-24 h-24 object-cover border-2 border-gunmetal shadow-brutal"
+                            class="w-24 h-24 rounded-full object-cover border border-line"
                         >
                     @else
-                        <div id="avatar-preview-initials" class="w-24 h-24 bg-navy-dark border-2 border-gunmetal shadow-brutal flex items-center justify-center">
-                            <span class="text-3xl font-serif font-extrabold text-icy">{{ $user->initials() }}</span>
+                        <div id="avatar-preview-initials" class="w-24 h-24 rounded-full bg-subtle border border-line flex items-center justify-center">
+                            <span class="font-serif text-3xl text-ink">{{ $user->initials() }}</span>
                         </div>
                     @endif
-                    <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
+                    <div class="absolute inset-0 rounded-full bg-ink/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center cursor-pointer"
                          onclick="document.getElementById('avatar-file').click()">
-                        <svg class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
                         </svg>
                     </div>
                 </div>
 
-                {{-- Upload form --}}
                 <form id="avatar-form" action="{{ route('settings.avatar') }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-3 flex-1">
                     @csrf
                     <input type="file" id="avatar-file" name="avatar" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="previewAvatar(this)">
                     @error('avatar')
-                        <p class="text-[12px] font-mono text-red-400">{{ $message }}</p>
+                        <p class="text-xs text-critical">{{ $message }}</p>
                     @enderror
                     <div class="flex flex-wrap gap-2">
-                        <button type="button" onclick="document.getElementById('avatar-file').click()"
-                            class="flex items-center gap-2 px-4 py-2 bg-navy-dark hover:bg-navy-light border border-icy/40 text-[12px] font-mono font-bold text-icy shadow-brutal-sm hover:-translate-x-px hover:-translate-y-px active:translate-x-px active:translate-y-px active:shadow-none transition-all uppercase tracking-wider cursor-pointer">
-                            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
-                            </svg>
+                        <x-ui.button variant="secondary" size="sm" onclick="document.getElementById('avatar-file').click()" class="cursor-pointer">
                             Elegir imagen
-                        </button>
+                        </x-ui.button>
                         <button type="submit" id="avatar-save-btn"
-                            class="hidden items-center gap-2 px-4 py-2 bg-[#1B4332] hover:bg-[#22543D] border border-icy/30 text-[12px] font-mono font-bold text-icy shadow-brutal-sm hover:-translate-x-px hover:-translate-y-px active:translate-x-px active:translate-y-px active:shadow-none transition-all uppercase tracking-wider cursor-pointer">
+                            class="hidden items-center justify-center gap-2 h-8 px-3 rounded-md bg-compliance border border-compliance text-white text-[13px] font-medium hover:opacity-90 transition-opacity cursor-pointer">
                             Guardar foto
                         </button>
                     </div>
                 </form>
             </div>
-        </section>
+        </x-ui.card>
 
-        {{-- Name card --}}
-        <section class="bg-gunmetal-card border-2 border-gunmetal p-6 flex flex-col gap-5 shadow-brutal">
+        <x-ui.card padding="md" class="flex flex-col gap-5">
             <div class="flex flex-col gap-1">
-                <h2 class="text-xl font-serif font-bold text-icy">Información personal</h2>
-                <p class="text-[13px] font-mono text-icy/70">Actualiza tu nombre visible en la plataforma</p>
+                <h2 class="text-2xl tracking-tight">Información personal</h2>
+                <p class="text-sm text-ink-muted">Actualiza tu nombre visible en la plataforma</p>
             </div>
 
-            <form action="{{ route('settings.profile') }}" method="POST" class="flex flex-col gap-4">
+            <form action="{{ route('settings.profile') }}" method="POST" class="flex flex-col gap-4 max-w-md">
                 @csrf
-                {{-- Name --}}
                 <div class="flex flex-col gap-1.5">
-                    <label for="name" class="text-[12px] font-mono font-bold text-icy/80 uppercase tracking-wider">Nombre</label>
+                    <label for="name" class="text-sm font-medium text-ink">Nombre</label>
                     <input
                         type="text"
                         id="name"
@@ -130,228 +119,193 @@
                         value="{{ old('name', $user->name) }}"
                         maxlength="100"
                         @class([
-                            'bg-gunmetal-dark border-2 text-icy text-[13px] font-mono px-3 py-2.5 focus:outline-none focus:border-icy/60 w-full transition-colors',
-                            'border-red-500' => $errors->has('name'),
-                            'border-gunmetal' => $errors->missing('name'),
+                            'bg-surface border rounded-md text-ink text-sm px-3.5 h-10 focus:outline-none focus:border-accent w-full transition-colors placeholder:text-ink-subtle',
+                            'border-critical' => $errors->has('name'),
+                            'border-line-strong' => $errors->missing('name'),
                         ])
                         placeholder="Tu nombre completo"
                     >
                     @error('name')
-                        <p class="text-[12px] font-mono text-red-400">{{ $message }}</p>
+                        <p class="text-xs text-critical">{{ $message }}</p>
                     @enderror
                 </div>
 
-                {{-- Email (read-only) --}}
                 <div class="flex flex-col gap-1.5">
-                    <label for="email-display" class="text-[12px] font-mono font-bold text-icy/50 uppercase tracking-wider">
-                        Correo electrónico
-                        <span class="ml-2 px-1.5 py-0.5 bg-gunmetal-dark border border-gunmetal text-[10px] normal-case tracking-normal">Solo lectura</span>
+                    <label for="email-display" class="text-sm font-medium text-ink-muted flex items-center gap-2">
+                        <span>Correo electrónico</span>
+                        <x-ui.badge tone="neutral">Solo lectura</x-ui.badge>
                     </label>
                     <input
                         type="email"
                         id="email-display"
                         value="{{ $user->email }}"
                         disabled
-                        class="bg-gunmetal-dark/50 border-2 border-gunmetal/50 text-icy/40 text-[13px] font-mono px-3 py-2.5 w-full cursor-not-allowed"
+                        class="bg-subtle border border-line rounded-md text-ink-muted text-sm px-3.5 h-10 w-full cursor-not-allowed"
                     >
                 </div>
 
                 <div class="pt-1">
-                    <button type="submit"
-                        class="flex items-center gap-2 px-5 py-2.5 bg-navy-dark hover:bg-navy-light border border-icy/40 text-[13px] font-mono font-bold text-icy shadow-brutal hover:-translate-x-px hover:-translate-y-px active:translate-x-px active:translate-y-px active:shadow-none transition-all uppercase tracking-wider cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                        </svg>
+                    <x-ui.button type="submit" class="cursor-pointer">
                         Guardar cambios
-                    </button>
+                    </x-ui.button>
                 </div>
             </form>
-        </section>
+        </x-ui.card>
     </div>
 
-    {{-- ================================================================ --}}
     {{-- TAB: SEGURIDAD --}}
-    {{-- ================================================================ --}}
     <div id="tab-security" class="settings-tab hidden flex-col gap-6">
-        <section class="bg-gunmetal-card border-2 border-gunmetal p-6 flex flex-col gap-5 shadow-brutal">
+        <x-ui.card padding="md" class="flex flex-col gap-5">
             <div class="flex flex-col gap-1">
-                <h2 class="text-xl font-serif font-bold text-icy">Cambiar contraseña</h2>
-                <p class="text-[13px] font-mono text-icy/70">Usa una contraseña de al menos 8 caracteres</p>
+                <h2 class="text-2xl tracking-tight">Cambiar contraseña</h2>
+                <p class="text-sm text-ink-muted">Usa una contraseña de al menos 8 caracteres</p>
             </div>
 
             <form action="{{ route('settings.password') }}" method="POST" class="flex flex-col gap-4 max-w-md">
                 @csrf
 
                 <div class="flex flex-col gap-1.5">
-                    <label for="current_password" class="text-[12px] font-mono font-bold text-icy/80 uppercase tracking-wider">Contraseña actual</label>
+                    <label for="current_password" class="text-sm font-medium text-ink">Contraseña actual</label>
                     <input
                         type="password"
                         id="current_password"
                         name="current_password"
                         autocomplete="current-password"
                         @class([
-                            'bg-gunmetal-dark border-2 text-icy text-[13px] font-mono px-3 py-2.5 focus:outline-none focus:border-icy/60 w-full transition-colors',
-                            'border-red-500' => $errors->has('current_password'),
-                            'border-gunmetal' => $errors->missing('current_password'),
+                            'bg-surface border rounded-md text-ink text-sm px-3.5 h-10 focus:outline-none focus:border-accent w-full transition-colors placeholder:text-ink-subtle',
+                            'border-critical' => $errors->has('current_password'),
+                            'border-line-strong' => $errors->missing('current_password'),
                         ])
                         placeholder="••••••••"
                     >
                     @error('current_password')
-                        <p class="text-[12px] font-mono text-red-400">{{ $message }}</p>
+                        <p class="text-xs text-critical">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <label for="password" class="text-[12px] font-mono font-bold text-icy/80 uppercase tracking-wider">Nueva contraseña</label>
+                    <label for="password" class="text-sm font-medium text-ink">Nueva contraseña</label>
                     <input
                         type="password"
                         id="password"
                         name="password"
                         autocomplete="new-password"
                         @class([
-                            'bg-gunmetal-dark border-2 text-icy text-[13px] font-mono px-3 py-2.5 focus:outline-none focus:border-icy/60 w-full transition-colors',
-                            'border-red-500' => $errors->has('password'),
-                            'border-gunmetal' => $errors->missing('password'),
+                            'bg-surface border rounded-md text-ink text-sm px-3.5 h-10 focus:outline-none focus:border-accent w-full transition-colors placeholder:text-ink-subtle',
+                            'border-critical' => $errors->has('password'),
+                            'border-line-strong' => $errors->missing('password'),
                         ])
                         placeholder="••••••••"
                     >
                     @error('password')
-                        <p class="text-[12px] font-mono text-red-400">{{ $message }}</p>
+                        <p class="text-xs text-critical">{{ $message }}</p>
                     @enderror
                 </div>
 
                 <div class="flex flex-col gap-1.5">
-                    <label for="password_confirmation" class="text-[12px] font-mono font-bold text-icy/80 uppercase tracking-wider">Confirmar nueva contraseña</label>
+                    <label for="password_confirmation" class="text-sm font-medium text-ink">Confirmar nueva contraseña</label>
                     <input
                         type="password"
                         id="password_confirmation"
                         name="password_confirmation"
                         autocomplete="new-password"
-                        class="bg-gunmetal-dark border-2 border-gunmetal text-icy text-[13px] font-mono px-3 py-2.5 focus:outline-none focus:border-icy/60 w-full transition-colors"
+                        class="bg-surface border border-line-strong rounded-md text-ink text-sm px-3.5 h-10 focus:outline-none focus:border-accent w-full transition-colors placeholder:text-ink-subtle"
                         placeholder="••••••••"
                     >
                 </div>
 
                 <div class="pt-1">
-                    <button type="submit"
-                        class="flex items-center gap-2 px-5 py-2.5 bg-navy-dark hover:bg-navy-light border border-icy/40 text-[13px] font-mono font-bold text-icy shadow-brutal hover:-translate-x-px hover:-translate-y-px active:translate-x-px active:translate-y-px active:shadow-none transition-all uppercase tracking-wider cursor-pointer">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
-                        </svg>
+                    <x-ui.button type="submit" class="cursor-pointer">
                         Actualizar contraseña
-                    </button>
+                    </x-ui.button>
                 </div>
             </form>
-        </section>
+        </x-ui.card>
     </div>
 
-    {{-- ================================================================ --}}
     {{-- TAB: APARIENCIA --}}
-    {{-- ================================================================ --}}
     <div id="tab-appearance" class="settings-tab hidden flex-col gap-6">
-        <section class="bg-gunmetal-card border-2 border-gunmetal p-6 flex flex-col gap-5 shadow-brutal">
+        <x-ui.card padding="md" class="flex flex-col gap-5">
             <div class="flex flex-col gap-1">
-                <h2 class="text-xl font-serif font-bold text-icy">Apariencia</h2>
-                <p class="text-[13px] font-mono text-icy/70">Personaliza el aspecto visual de la plataforma</p>
+                <h2 class="text-2xl tracking-tight">Apariencia</h2>
+                <p class="text-sm text-ink-muted">Personaliza el aspecto visual de la plataforma</p>
             </div>
 
-            <div class="flex flex-col gap-4">
-                {{-- Theme toggle placeholder --}}
-                <div class="flex items-center justify-between p-4 bg-gunmetal-dark border-2 border-gunmetal">
+            <div class="flex flex-col gap-3">
+                <div class="flex items-center justify-between p-4 bg-canvas border border-line rounded-md">
                     <div class="flex flex-col gap-0.5">
-                        <span class="text-[13px] font-mono font-bold text-icy">Tema de color</span>
-                        <span class="text-[11px] font-mono text-icy/60">Modo oscuro · modo claro · sistema</span>
+                        <span class="text-sm font-medium text-ink">Tema de color</span>
+                        <span class="text-xs text-ink-muted">Editorial claro (alabastro)</span>
                     </div>
-                    <button disabled
-                        class="flex items-center gap-2 px-3 py-1.5 bg-gunmetal-card border border-gunmetal text-[11px] font-mono font-bold text-icy/40 cursor-not-allowed uppercase tracking-wider">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
-                        </svg>
-                        Próximamente
-                    </button>
+                    <x-ui.badge tone="neutral">Próximamente</x-ui.badge>
                 </div>
 
-                {{-- Language placeholder --}}
-                <div class="flex items-center justify-between p-4 bg-gunmetal-dark border-2 border-gunmetal">
+                <div class="flex items-center justify-between p-4 bg-canvas border border-line rounded-md">
                     <div class="flex flex-col gap-0.5">
-                        <span class="text-[13px] font-mono font-bold text-icy">Idioma de la interfaz</span>
-                        <span class="text-[11px] font-mono text-icy/60">Español · English · Português</span>
+                        <span class="text-sm font-medium text-ink">Idioma de la interfaz</span>
+                        <span class="text-xs text-ink-muted">Español · English · Português</span>
                     </div>
-                    <button disabled
-                        class="flex items-center gap-2 px-3 py-1.5 bg-gunmetal-card border border-gunmetal text-[11px] font-mono font-bold text-icy/40 cursor-not-allowed uppercase tracking-wider">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/>
-                        </svg>
-                        Próximamente
-                    </button>
+                    <x-ui.badge tone="neutral">Próximamente</x-ui.badge>
                 </div>
 
-                {{-- Density placeholder --}}
-                <div class="flex items-center justify-between p-4 bg-gunmetal-dark border-2 border-gunmetal">
+                <div class="flex items-center justify-between p-4 bg-canvas border border-line rounded-md">
                     <div class="flex flex-col gap-0.5">
-                        <span class="text-[13px] font-mono font-bold text-icy">Densidad del panel</span>
-                        <span class="text-[11px] font-mono text-icy/60">Compacto · Normal · Espacioso</span>
+                        <span class="text-sm font-medium text-ink">Densidad del panel</span>
+                        <span class="text-xs text-ink-muted">Compacto · Normal · Espacioso</span>
                     </div>
-                    <button disabled
-                        class="flex items-center gap-2 px-3 py-1.5 bg-gunmetal-card border border-gunmetal text-[11px] font-mono font-bold text-icy/40 cursor-not-allowed uppercase tracking-wider">
-                        Próximamente
-                    </button>
+                    <x-ui.badge tone="neutral">Próximamente</x-ui.badge>
                 </div>
             </div>
-        </section>
+        </x-ui.card>
     </div>
 
-    {{-- ================================================================ --}}
-    {{-- TAB: CUENTA (DANGER ZONE) --}}
-    {{-- ================================================================ --}}
+    {{-- TAB: CUENTA --}}
     <div id="tab-account" class="settings-tab hidden flex-col gap-6">
 
-        {{-- Plan info --}}
-        <section class="bg-gunmetal-card border-2 border-gunmetal p-6 flex flex-col gap-4 shadow-brutal">
-            <h2 class="text-xl font-serif font-bold text-icy">Información de cuenta</h2>
-            <div class="grid sm:grid-cols-2 gap-3">
-                <div class="flex flex-col gap-1 p-4 bg-gunmetal-dark border border-gunmetal">
-                    <span class="text-[11px] font-mono font-bold text-icy/60 uppercase tracking-wider">Usuario</span>
-                    <span class="text-[14px] font-mono font-bold text-icy">{{ $user->email }}</span>
+        <x-ui.card padding="md" class="flex flex-col gap-4">
+            <h2 class="text-2xl tracking-tight">Información de cuenta</h2>
+            <div class="grid sm:grid-cols-2 gap-3.5">
+                <div class="flex flex-col gap-1 p-4 bg-canvas border border-line rounded-md">
+                    <span class="text-xs text-ink-subtle">Usuario</span>
+                    <span class="font-mono text-sm font-medium text-ink">{{ $user->email }}</span>
                 </div>
-                <div class="flex flex-col gap-1 p-4 bg-gunmetal-dark border border-gunmetal">
-                    <span class="text-[11px] font-mono font-bold text-icy/60 uppercase tracking-wider">Miembro desde</span>
-                    <span class="text-[14px] font-mono font-bold text-icy">{{ $user->created_at->format('d/m/Y') }}</span>
+                <div class="flex flex-col gap-1 p-4 bg-canvas border border-line rounded-md">
+                    <span class="text-xs text-ink-subtle">Miembro desde</span>
+                    <span class="font-mono text-sm font-medium text-ink">{{ $user->created_at->format('d/m/Y') }}</span>
                 </div>
-                <div class="flex flex-col gap-1 p-4 bg-gunmetal-dark border border-gunmetal">
-                    <span class="text-[11px] font-mono font-bold text-icy/60 uppercase tracking-wider">Organización</span>
-                    <span class="text-[14px] font-mono font-bold text-icy">{{ $user->organization?->name ?? 'Sin organización' }}</span>
+                <div class="flex flex-col gap-1 p-4 bg-canvas border border-line rounded-md">
+                    <span class="text-xs text-ink-subtle">Organización</span>
+                    <span class="text-sm font-medium text-ink">{{ $user->organization?->name ?? 'Sin organización' }}</span>
                 </div>
-                <div class="flex flex-col gap-1 p-4 bg-gunmetal-dark border border-gunmetal">
-                    <span class="text-[11px] font-mono font-bold text-icy/60 uppercase tracking-wider">Plan activo</span>
+                <div class="flex flex-col gap-1 p-4 bg-canvas border border-line rounded-md">
+                    <span class="text-xs text-ink-subtle">Plan activo</span>
                     @php
                         $settingsPlanSlug = $user->organization?->currentPlanSlug() ?? 'free';
                         $settingsPlanName = config("billing.plans.{$settingsPlanSlug}.name", 'Free');
                     @endphp
-                    <span class="text-[14px] font-mono font-bold text-icy">{{ $settingsPlanName }}</span>
+                    <span class="text-sm font-medium text-ink">{{ $settingsPlanName }}</span>
                 </div>
             </div>
-        </section>
+        </x-ui.card>
 
-        {{-- Danger zone --}}
-        <section class="bg-gunmetal-card border-2 border-red-900/60 p-6 flex flex-col gap-5 shadow-brutal">
+        <x-ui.card padding="md" class="border-critical/30 flex flex-col gap-5">
             <div class="flex flex-col gap-1">
                 <div class="flex items-center gap-2">
-                    <svg class="w-5 h-5 text-red-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <svg class="w-5 h-5 text-critical shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
                     </svg>
-                    <h2 class="text-xl font-serif font-bold text-red-400">Zona de peligro</h2>
+                    <h2 class="text-2xl tracking-tight text-critical">Zona de peligro</h2>
                 </div>
-                <p class="text-[13px] font-mono text-icy/70">
-                    Esta acción es <strong class="text-red-400">permanente e irreversible</strong>.
+                <p class="text-sm text-ink-muted">
+                    Esta acción es <strong class="font-semibold text-critical">permanente e irreversible</strong>.
                     Se eliminarán tu cuenta, organización, todos los documentos y análisis asociados.
                 </p>
             </div>
 
-            <div class="border border-red-900/50 bg-gunmetal-dark p-4 flex flex-col gap-4">
-                <div class="flex flex-col gap-1">
-                    <h3 class="text-[14px] font-mono font-bold text-red-400">Eliminar cuenta permanentemente</h3>
-                    <ul class="text-[12px] font-mono text-icy/60 flex flex-col gap-1 list-disc ml-4">
+            <div class="border border-critical/25 bg-critical-soft/50 rounded-md p-5 flex flex-col gap-4">
+                <div class="flex flex-col gap-1.5">
+                    <h3 class="text-sm font-semibold text-critical">Eliminar cuenta permanentemente</h3>
+                    <ul class="text-xs text-ink-muted flex flex-col gap-1 list-disc ml-4">
                         <li>Se eliminará tu organización y todos sus datos</li>
                         <li>Se eliminarán todos tus documentos del almacenamiento</li>
                         <li>Se cancelarán todos los análisis pendientes</li>
@@ -363,8 +317,8 @@
                     @csrf
                     @method('DELETE')
                     <div class="flex flex-col gap-1.5">
-                        <label for="confirmation" class="text-[12px] font-mono font-bold text-red-400/80 uppercase tracking-wider">
-                            Escribe <span class="text-red-300">ELIMINAR</span> para confirmar
+                        <label for="confirmation" class="text-xs font-medium text-ink">
+                            Escribe <span class="font-mono font-semibold text-critical">ELIMINAR</span> para confirmar
                         </label>
                         <input
                             type="text"
@@ -372,14 +326,14 @@
                             name="confirmation"
                             autocomplete="off"
                             @class([
-                                'bg-navy-dark border-2 text-icy text-[13px] font-mono px-3 py-2.5 focus:outline-none focus:border-red-500/60 w-full max-w-xs transition-colors',
-                                'border-red-500' => $errors->has('confirmation'),
-                                'border-red-900/60' => $errors->missing('confirmation'),
+                                'bg-surface border rounded-md text-ink text-sm font-mono px-3.5 h-10 focus:outline-none focus:border-critical w-full max-w-xs transition-colors',
+                                'border-critical' => $errors->has('confirmation'),
+                                'border-line-strong' => $errors->missing('confirmation'),
                             ])
                             placeholder="ELIMINAR"
                         >
                         @error('confirmation')
-                            <p class="text-[12px] font-mono text-red-400">{{ $message }}</p>
+                            <p class="text-xs text-critical">{{ $message }}</p>
                         @enderror
                     </div>
 
@@ -387,16 +341,13 @@
                         type="submit"
                         id="delete-account-btn"
                         disabled
-                        class="flex items-center gap-2 px-5 py-2.5 bg-red-900/40 border border-red-900/60 text-[13px] font-mono font-bold text-red-400/50 uppercase tracking-wider cursor-not-allowed transition-all w-fit"
+                        class="inline-flex items-center gap-2 h-10 px-4 rounded-md bg-surface border border-critical/25 text-sm font-medium text-critical/40 cursor-not-allowed transition-colors w-fit"
                         onclick="return confirm('¿Estás completamente seguro? Esta acción no se puede deshacer.')">
-                        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
-                        </svg>
                         Eliminar mi cuenta
                     </button>
                 </form>
             </div>
-        </section>
+        </x-ui.card>
     </div>
 
 </div>
@@ -404,11 +355,8 @@
 
 @push('scripts')
 <script>
-// -----------------------------------------------------------------------
-// Tab switching
-// -----------------------------------------------------------------------
-const TAB_ACTIVE   = 'border-icy text-icy';
-const TAB_INACTIVE = 'border-transparent text-icy/50 hover:text-icy/80';
+const TAB_ACTIVE   = 'border-accent text-accent';
+const TAB_INACTIVE = 'border-transparent text-ink-muted hover:text-ink';
 
 function switchTab(key) {
     document.querySelectorAll('.settings-tab').forEach(el => {
@@ -441,9 +389,6 @@ function switchTab(key) {
     switchTab(params.get('tab') || 'profile');
 })();
 
-// -----------------------------------------------------------------------
-// Avatar preview
-// -----------------------------------------------------------------------
 function previewAvatar(input) {
     if (!input.files || !input.files[0]) return;
     const reader = new FileReader();
@@ -457,21 +402,18 @@ function previewAvatar(input) {
             img.id        = 'avatar-preview';
             img.src       = e.target.result;
             img.alt       = 'Vista previa';
-            img.className = 'w-24 h-24 object-cover border-2 border-gunmetal shadow-brutal';
+            img.className = 'w-24 h-24 rounded-full object-cover border border-line';
             initials.replaceWith(img);
         }
         const saveBtn = document.getElementById('avatar-save-btn');
         if (saveBtn) {
             saveBtn.classList.remove('hidden');
-            saveBtn.classList.add('flex');
+            saveBtn.classList.add('inline-flex');
         }
     };
     reader.readAsDataURL(input.files[0]);
 }
 
-// -----------------------------------------------------------------------
-// Delete account confirmation guard
-// -----------------------------------------------------------------------
 const confirmInput = document.getElementById('confirmation');
 const deleteBtn    = document.getElementById('delete-account-btn');
 
@@ -480,16 +422,13 @@ if (confirmInput && deleteBtn) {
         const valid = confirmInput.value === 'ELIMINAR';
         deleteBtn.disabled = !valid;
         if (valid) {
-            deleteBtn.className = 'flex items-center gap-2 px-5 py-2.5 bg-red-900 hover:bg-red-800 border border-red-600 text-[13px] font-mono font-bold text-red-200 uppercase tracking-wider shadow-brutal hover:-translate-x-px hover:-translate-y-px active:translate-x-px active:translate-y-px active:shadow-none transition-all w-fit cursor-pointer';
+            deleteBtn.className = 'inline-flex items-center gap-2 h-10 px-4 rounded-md bg-critical hover:opacity-90 border border-critical text-sm font-medium text-white transition-opacity w-fit cursor-pointer';
         } else {
-            deleteBtn.className = 'flex items-center gap-2 px-5 py-2.5 bg-red-900/40 border border-red-900/60 text-[13px] font-mono font-bold text-red-400/50 uppercase tracking-wider cursor-not-allowed transition-all w-fit';
+            deleteBtn.className = 'inline-flex items-center gap-2 h-10 px-4 rounded-md bg-surface border border-critical/25 text-sm font-medium text-critical/40 cursor-not-allowed transition-colors w-fit';
         }
     });
 }
 
-// -----------------------------------------------------------------------
-// Auto-dismiss flash messages after 5s
-// -----------------------------------------------------------------------
 setTimeout(() => {
     document.getElementById('flash-success')?.remove();
     document.getElementById('flash-error')?.remove();

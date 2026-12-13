@@ -444,4 +444,140 @@ final class StaticDemoDataset
             'avgTime' => $count > 0 ? number_format(($totalTimeMs / $count) / 1000, 1) : '--',
         ];
     }
+
+    /**
+     * Fictitious Chilean contract fixture dedicated to the landing walkthrough
+     * recording scenes (zero database or API dependencies).
+     *
+     * @return array<string, mixed>
+     */
+    public static function walkthroughContract(): array
+    {
+        return [
+            'filename' => 'Contrato_Prestacion_Servicios_TI_2026.pdf',
+            'file_size' => '1,42 MB',
+            'document_type' => 'Contrato de Prestación de Servicios Profesionales',
+            'model' => 'Gemma 4 31B · Cerebras AI',
+            'latency' => '6,4 s',
+            'tokens' => '6.840',
+            'parties' => [
+                'Inversiones Cordillera SpA (Mandante · RUT 76.412.890-K)',
+                'Consultora Tecnológica Austral Ltda. (Prestador · RUT 77.890.123-4)',
+            ],
+            'clauses' => [
+                [
+                    'id' => 'clausula-1',
+                    'number' => 'Primera',
+                    'title' => 'Objeto y Alcance de los Servicios',
+                    'text' => 'El Prestador se obliga a diseñar, implementar y mantener la infraestructura de integración documental del Mandante conforme a las especificaciones del Anexo Técnico, bajo estándares de diligencia ordinaria.',
+                    'risk' => null,
+                ],
+                [
+                    'id' => 'clausula-2',
+                    'number' => 'Cuarta',
+                    'title' => 'Plazo y Renovación Automática',
+                    'text' => 'El presente contrato tendrá vigencia de veinticuatro meses y se renovará automáticamente por períodos iguales y sucesivos de dos años, salvo aviso notarial entregado con noventa días hábiles de anticipación.',
+                    'risk' => [
+                        'severity' => 'media',
+                        'title' => 'Renovación tácita prolongada con preaviso rígido',
+                        'citation' => 'Ley N° 19.496 · Art. 16 letra g)',
+                        'explanation' => 'La exigencia de carta notarial con 90 días hábiles de anticipación dificulta el término oportuno y perpetúa compromisos financieros bianuales.',
+                    ],
+                ],
+                [
+                    'id' => 'clausula-3',
+                    'number' => 'Séptima',
+                    'title' => 'Multa Penal por Retraso',
+                    'text' => 'Ante cualquier retraso superior a 48 horas en la entrega de un hito, el Prestador pagará una multa equivalente al 100% del valor total del contrato, sin perjuicio de la indemnización ordinaria de perjuicios.',
+                    'risk' => [
+                        'severity' => 'alta',
+                        'title' => 'Cláusula penal enorme y acumulativa',
+                        'citation' => 'Código Civil · Arts. 1543 y 1544',
+                        'explanation' => 'La pena iguala el 100% del contrato por un retardo menor y pretende acumularse con la indemnización ordinaria sin pacto proporcional.',
+                    ],
+                ],
+                [
+                    'id' => 'clausula-4',
+                    'number' => 'Novena',
+                    'title' => 'Tratamiento y Cesión de Datos Personales',
+                    'text' => 'El Mandante autoriza al Prestador a almacenar, analizar y ceder a sus filiales o terceros colaboradores los datos personales de clientes contenidos en los expedientes para fines de mejora comercial.',
+                    'risk' => [
+                        'severity' => 'alta',
+                        'title' => 'Cesión amplia de datos personales sin consentimiento específico',
+                        'citation' => 'Ley N° 19.628 · Arts. 4 y 10',
+                        'explanation' => 'La transferencia a terceros con fines comerciales excede el encargo de tratamiento y requiere consentimiento expreso e informado de los titulares.',
+                    ],
+                ],
+                [
+                    'id' => 'clausula-5',
+                    'number' => 'Décimo Primera',
+                    'title' => 'Renuncia Anticipada de Acciones y Tope Asimétrico',
+                    'text' => 'El Prestador renuncia anticipadamente a reclamar por término unilateral sin causa del Mandante, quien en todo caso responderá hasta por un máximo de UF 10 por todo concepto.',
+                    'risk' => [
+                        'severity' => 'media',
+                        'title' => 'Desequilibrio en limitación de responsabilidad',
+                        'citation' => 'Código Civil · Arts. 1545 y 1558',
+                        'explanation' => 'Fija un tope irrisorio para el Mandante mientras mantiene responsabilidad ilimitada para el Prestador.',
+                    ],
+                ],
+                [
+                    'id' => 'clausula-6',
+                    'number' => 'Décimo Tercera',
+                    'title' => 'Domicilio y Jurisdicción',
+                    'text' => 'Para todos los efectos legales las partes fijan domicilio en la ciudad de Santiago y se someten a la jurisdicción de sus Tribunales Ordinarios de Justicia.',
+                    'risk' => null,
+                ],
+            ],
+            'actions' => [
+                [
+                    'index' => '01',
+                    'priority' => 'alta',
+                    'clause' => 'Cláusula Séptima',
+                    'citation' => 'Código Civil · Art. 1544',
+                    'title' => 'Acotar multa penal al 5% mensual por hito atrasado',
+                    'rationale' => 'Sustituye la multa del 100% del contrato por una pena proporcional con tope máximo del 15% del hito incumplido, evitando nulidad parcial por lesión enorme.',
+                    'proposal' => 'Limitar la multa al 0,5% diario sobre el valor del hito atrasado, con tope agregado del 10% del monto del hito respectivo.',
+                ],
+                [
+                    'index' => '02',
+                    'priority' => 'alta',
+                    'clause' => 'Cláusula Novena',
+                    'citation' => 'Ley N° 19.628 · Art. 4',
+                    'title' => 'Restringir tratamiento de datos exclusivamente a la prestación del servicio',
+                    'rationale' => 'Elimina la facultad de cesión comercial a terceros y sujeta al Prestador a deber estricto de confidencialidad y mandato de tratamiento.',
+                    'proposal' => 'Prohibir expresamente la cesión a terceros y el uso de documentos para fines comerciales o entrenamiento de modelos públicos.',
+                ],
+                [
+                    'index' => '03',
+                    'priority' => 'media',
+                    'clause' => 'Cláusula Cuarta',
+                    'citation' => 'Ley N° 19.496 · Art. 16',
+                    'title' => 'Reducir preaviso de no renovación a 30 días por correo certificado',
+                    'rationale' => 'Reemplaza la renovación bianual y el requerimiento notarial por renovación anual con aviso electrónico simple con 30 días corridos.',
+                    'proposal' => 'Renovación anual con preaviso de 30 días corridos al correo contractual designado por las partes.',
+                ],
+            ],
+            'annex' => [
+                'filename' => 'Anexo_Tecnico_SLA_y_Datos_2026.pdf',
+                'relationship' => 'Anexo Técnico / Operativo',
+                'risk_delta' => 'Aumenta',
+                'findings' => [
+                    [
+                        'type' => 'Contradicción detectada',
+                        'tone' => 'critical',
+                        'between' => 'Cláusula Novena ↔ Anexo § 4.2',
+                        'summary' => 'El Anexo Técnico prohíbe subcontratar infraestructura fuera de Chile, mientras la Cláusula Novena del contrato base autoriza transferir datos a filiales extranjeras.',
+                        'action' => 'Hacer prevalecer la prohibición de transferencia internacional del Anexo § 4.2.',
+                    ],
+                    [
+                        'type' => 'Dato complementario',
+                        'tone' => 'compliance',
+                        'between' => 'Cláusula Primera ↔ Anexo § 2.1',
+                        'summary' => 'El Anexo precisa un SLA de disponibilidad de 99,9% y ventana de respuesta de 4 horas para incidentes críticos.',
+                        'action' => 'Incorporar referencia expresa a las exclusiones de fuerza mayor.',
+                    ],
+                ],
+            ],
+        ];
+    }
 }

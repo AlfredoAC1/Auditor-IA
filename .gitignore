@@ -19,6 +19,7 @@
 /vercel-dist
 /storage/*.key
 /storage/pail
+/storage/app/recordings/
 /vendor
 Homestead.json
 Homestead.yaml

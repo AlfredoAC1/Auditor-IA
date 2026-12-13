@@ -1,59 +1,26 @@
 <!DOCTYPE html>
-<html lang="es" class="dark">
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="@yield('meta_description', 'Auditor-IA — Analiza contratos legales con inteligencia artificial antes de firmar.')">
-    <title>@yield('title', 'Auditor-IA')</title>
-
-    <link rel="icon" type="image/png" sizes="32x32" href="{{ asset('images/logo.png') }}">
-    <link rel="icon" type="image/png" sizes="192x192" href="{{ asset('images/logo.png') }}">
-    <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
-    <link rel="shortcut icon" href="{{ asset('images/logo.png') }}">
-
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-
-    <style>
-        body {
-            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-            background-color: #15181B;
-            color: #E2F1FF;
-        }
-        h1, h2, h3, .font-serif, .font-heading {
-            font-family: 'Space Grotesk', sans-serif;
-        }
-        .font-mono {
-            font-family: 'JetBrains Mono', monospace;
-        }
-    </style>
+    @include('layouts.partials.head')
 </head>
-<body class="bg-gunmetal-dark text-[#E2F1FF] antialiased min-h-screen flex flex-col selection:bg-navy-dark selection:text-icy">
+<body class="bg-canvas text-ink font-sans antialiased min-h-screen flex flex-col">
 
-    <header class="w-full border-b-2 border-gunmetal bg-gunmetal-dark sticky top-0 z-50">
-        <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
-            <a href="{{ route('landing') }}" class="flex items-center group">
-                <img src="{{ asset('images/text-logo.png') }}" alt="Auditor-IA" class="h-14 md:h-16 w-auto object-contain group-hover:brightness-110 transition-all">
+    <header class="w-full border-b border-line bg-canvas/95 sticky top-0 z-50">
+        <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between gap-6">
+            <a href="{{ route('landing') }}" class="inline-flex items-center rounded-md" aria-label="Auditor-IA, inicio">
+                <x-ui.wordmark />
             </a>
 
-            <nav class="flex items-center gap-3">
-                <a href="{{ route('landing') }}#planes" class="hidden sm:inline-flex px-4 py-2 text-[13px] font-mono font-medium text-icy/80 hover:text-icy hover:underline transition-colors uppercase tracking-wider">
-                    Planes
-                </a>
-                @if($isStaticDemo ?? false)
-                    <a href="{{ route('demo.dashboard') }}" class="px-4 py-2.5 bg-navy-dark hover:bg-navy-light border border-icy/40 text-[13px] font-mono font-bold text-icy shadow-brutal-sm hover:-translate-x-px hover:-translate-y-px active:translate-x-px active:translate-y-px active:shadow-none transition-all uppercase tracking-wider">
-                        Ir al Demo Pro
-                    </a>
+            <nav class="flex items-center gap-1 sm:gap-2" aria-label="Principal">
+                <a href="{{ route('landing') }}#como-funciona" class="hidden md:inline-flex px-3 py-2 text-sm text-ink-muted hover:text-ink transition-colors">Cómo funciona</a>
+                <a href="{{ route('landing') }}#seguridad" class="hidden md:inline-flex px-3 py-2 text-sm text-ink-muted hover:text-ink transition-colors">Seguridad</a>
+                <a href="{{ route('landing') }}#planes" class="hidden sm:inline-flex px-3 py-2 text-sm text-ink-muted hover:text-ink transition-colors">Planes</a>
+                <span class="hidden sm:block w-px h-5 bg-line mx-2" aria-hidden="true"></span>
+                @if ($isStaticDemo ?? false)
+                    <x-ui.button :href="route('demo.dashboard')" size="sm">Ir al Demo Pro</x-ui.button>
                 @else
-                    <a href="{{ route('login') }}" class="px-4 py-2 text-[13px] font-mono font-medium text-icy/80 hover:text-icy hover:underline transition-colors uppercase tracking-wider">
-                        Iniciar sesión
-                    </a>
-                    <a href="{{ route('register') }}" class="px-4 py-2.5 bg-navy-dark hover:bg-navy-light border border-icy/40 text-[13px] font-mono font-bold text-icy shadow-brutal-sm hover:-translate-x-px hover:-translate-y-px active:translate-x-px active:translate-y-px active:shadow-none transition-all uppercase tracking-wider">
-                        Comenzar gratis
-                    </a>
+                    <a href="{{ route('login') }}" class="px-3 py-2 text-sm text-ink-muted hover:text-ink transition-colors">Iniciar sesión</a>
+                    <x-ui.button :href="route('register')" size="sm">Comenzar gratis</x-ui.button>
                 @endif
             </nav>
         </div>
@@ -63,18 +30,21 @@
         @yield('content')
     </main>
 
-    <footer class="border-t-2 border-gunmetal bg-gunmetal-dark py-10">
-        <div class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-6 text-[13px] text-icy/70">
-            <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 text-center sm:text-left">
-                <a href="{{ route('landing') }}" class="group inline-flex items-center">
-                    <img src="{{ asset('images/logo.png') }}" alt="Auditor-IA Logo" class="h-12 w-auto object-contain transition-transform group-hover:scale-105 drop-shadow-[0_0_8px_rgba(164,216,255,0.25)]">
-                </a>
-                <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-6">
-                    <p class="font-mono">&copy; {{ date('Y') }} Auditor-IA. Todos los derechos reservados.</p>
-                    <a href="{{ route('terms') }}" class="hover:text-icy underline underline-offset-2 transition-colors">Términos y Condiciones</a>
-                </div>
+    <footer class="border-t border-line bg-canvas">
+        <div class="max-w-6xl mx-auto px-6 py-12 grid gap-8 md:grid-cols-[1.4fr_1fr] items-start">
+            <div class="flex flex-col gap-4">
+                <x-ui.wordmark size="sm" />
+                <p class="text-sm text-ink-muted max-w-sm leading-relaxed">
+                    Auditoría contractual asistida por inteligencia artificial, con trazabilidad completa y aislamiento por organización.
+                </p>
             </div>
-            <p class="font-mono text-[12px] text-icy/60 text-center md:text-right">No constituye asesoría legal. Consulta siempre con un abogado.</p>
+            <div class="flex flex-col gap-3 md:items-end text-sm text-ink-muted">
+                <a href="{{ route('terms') }}" class="hover:text-ink underline underline-offset-4 decoration-line-strong transition-colors">Términos y Condiciones</a>
+                <p class="text-xs text-ink-subtle md:text-right max-w-xs">No constituye asesoría legal. Consulta siempre con un abogado habilitado.</p>
+            </div>
+        </div>
+        <div class="border-t border-line">
+            <p class="max-w-6xl mx-auto px-6 py-5 text-xs text-ink-subtle">&copy; {{ date('Y') }} Auditor-IA. Todos los derechos reservados.</p>
         </div>
     </footer>
 

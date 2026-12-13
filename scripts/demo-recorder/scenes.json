@@ -1,0 +1,30 @@
+[
+  {
+    "key": "01-carga",
+    "path": "/_recording/01-carga",
+    "trimStart": 0.4,
+    "duration": 7.5,
+    "posterAt": 4.8
+  },
+  {
+    "key": "02-riesgos",
+    "path": "/_recording/02-riesgos",
+    "trimStart": 0.4,
+    "duration": 8.0,
+    "posterAt": 2.8
+  },
+  {
+    "key": "03-acciones",
+    "path": "/_recording/03-acciones",
+    "trimStart": 0.4,
+    "duration": 7.5,
+    "posterAt": 3.5
+  },
+  {
+    "key": "04-contexto",
+    "path": "/_recording/04-contexto",
+    "trimStart": 0.4,
+    "duration": 7.5,
+    "posterAt": 1.8
+  }
+]

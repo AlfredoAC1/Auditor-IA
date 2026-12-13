@@ -25,15 +25,15 @@ enum UserRole: string
     }
 
     /**
-     * Get styling badge classes for neo-brutalist theme.
+     * Get styling badge classes for the editorial legal theme.
      */
     public function badgeClasses(): string
     {
         return match ($this) {
-            self::Owner => 'bg-[#E5C07B]/20 text-[#E5C07B] border border-[#E5C07B]/40',
-            self::Admin => 'bg-[#A4D8FF]/20 text-[#A4D8FF] border border-[#A4D8FF]/40',
-            self::Auditor => 'bg-[#98C379]/20 text-[#98C379] border border-[#98C379]/40',
-            self::User => 'bg-gunmetal-card text-icy/70 border border-gunmetal',
+            self::Owner => 'bg-accent-soft text-accent border border-accent/20',
+            self::Admin => 'bg-ink text-canvas border border-ink',
+            self::Auditor => 'bg-compliance-soft text-compliance border border-compliance/20',
+            self::User => 'bg-subtle text-ink-muted border border-line',
         };
     }
 

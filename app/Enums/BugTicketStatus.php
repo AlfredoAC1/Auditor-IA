@@ -21,13 +21,13 @@ enum BugTicketStatus: string
     }
 
     /**
-     * Get styling badge classes for neo-brutalist theme.
+     * Get styling badge classes for the editorial legal theme.
      */
     public function badgeClasses(): string
     {
         return match ($this) {
-            self::New => 'bg-amber-500/20 text-amber-300 border border-amber-500/40',
-            self::Resolved => 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40',
+            self::New => 'bg-risk-soft text-risk border border-risk/25',
+            self::Resolved => 'bg-compliance-soft text-compliance border border-compliance/20',
         };
     }
 }

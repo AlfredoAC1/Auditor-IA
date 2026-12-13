@@ -11,42 +11,40 @@
     $isCerebras = $provider === 'cerebras' || str_contains($modelSlug, 'gemma4') || str_contains($modelSlug, 'cerebras');
 @endphp
 
-<form id="upload-zone" action="{{ route('dashboard.upload') }}" method="POST" enctype="multipart/form-data" class="bg-gunmetal-card border-2 border-dashed border-gunmetal hover:border-icy/80 p-8 md:p-12 flex flex-col items-center justify-center gap-6 shadow-brutal transition-colors">
+<form id="upload-zone" action="{{ route('dashboard.upload') }}" method="POST" enctype="multipart/form-data" class="bg-surface border border-dashed border-line-strong hover:border-accent rounded-lg p-8 md:p-12 flex flex-col items-center justify-center gap-6 transition-colors">
     @csrf
     <input type="hidden" name="model_slug" id="selected-model-input" value="{{ $modelSlug }}">
     <input type="hidden" name="llm_provider" value="{{ $provider }}">
     <input type="file" name="file" id="file-input" class="hidden" accept=".pdf,.docx" onchange="this.form.submit()">
 
-    <div onclick="document.getElementById('file-input').click()" class="w-14 h-14 bg-navy-dark border-2 border-gunmetal-dark flex items-center justify-center text-icy shadow-brutal-sm cursor-pointer hover:-translate-x-px hover:-translate-y-px transition-all">
-        <svg class="w-7 h-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+    <button type="button" onclick="document.getElementById('file-input').click()" class="w-12 h-12 rounded-lg bg-subtle border border-line flex items-center justify-center text-accent hover:bg-accent-soft transition-colors cursor-pointer" aria-label="Seleccionar archivo">
+        <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
         </svg>
-    </div>
+    </button>
 
-    <div class="flex flex-col gap-2 text-center">
-        <h2 class="text-xl font-serif font-bold text-icy tracking-tight">Arrastra tu documento aquí</h2>
-        <p class="text-[13px] font-mono text-icy/70 leading-relaxed">
-            PDF o DOCX · hasta 50MB · marco legal chileno vigente <br>
-            <span class="inline-flex items-center gap-2 mt-2 text-xs font-mono text-icy bg-gunmetal-dark px-3.5 py-1.5 border border-gunmetal shadow-brutal-sm">
-                <span class="w-2 h-2 rounded-full {{ $isCerebras ? 'bg-[#F5C87A]' : 'bg-icy' }} animate-pulse"></span>
-                Modelo activo: <strong class="font-bold {{ $isCerebras ? 'text-[#F5C87A]' : 'text-icy' }}">{{ $selectedModel?->display_name ?? 'Gemma 4 31B (Preview)' }}</strong>
-                <span class="text-icy/40">·</span>
-                <span class="text-icy/70">{{ $isCerebras ? 'Cerebras AI (40k Tokens)' : ($provider === 'nvidia_nim' ? 'NVIDIA NIM' : 'Inferencia Acelerada') }}</span>
-            </span>
+    <div class="flex flex-col items-center gap-2 text-center">
+        <h2 class="text-2xl tracking-tight">Arrastra tu documento aquí</h2>
+        <p class="text-sm text-ink-muted leading-relaxed">
+            PDF o DOCX · hasta 50 MB · marco legal chileno vigente
         </p>
+        <div class="inline-flex items-center gap-2 mt-1 text-xs text-ink-muted bg-subtle px-3.5 py-1.5 rounded-md border border-line">
+            <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
+            <span>Modelo activo: <strong class="font-semibold text-ink">{{ $selectedModel?->display_name ?? 'Gemma 4 31B (Preview)' }}</strong></span>
+            <span class="text-ink-subtle">·</span>
+            <span>{{ $isCerebras ? 'Cerebras AI (40k Tokens)' : ($provider === 'nvidia_nim' ? 'NVIDIA NIM' : 'Inferencia Acelerada') }}</span>
+        </div>
     </div>
 
     <div class="flex flex-col sm:flex-row items-center gap-3">
-        <button type="button" onclick="document.getElementById('file-input').click()" class="px-5 py-2.5 bg-gunmetal-dark border border-gunmetal text-[13px] font-mono font-bold text-icy shadow-brutal-sm hover:bg-navy-light transition-colors cursor-pointer uppercase tracking-wider">
+        <x-ui.button variant="secondary" onclick="document.getElementById('file-input').click()" class="cursor-pointer">
             Explorar archivos
-        </button>
-        <button type="button" onclick="document.getElementById('file-input').click()" class="px-5 py-2.5 bg-navy-dark hover:bg-navy-light border border-icy/40 text-[13px] font-mono font-bold text-icy flex items-center gap-2 shadow-brutal hover:-translate-x-px hover:-translate-y-px active:translate-x-px active:translate-y-px active:shadow-none transition-all cursor-pointer uppercase tracking-wider">
-            <svg class="w-4 h-4 text-icy" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        </x-ui.button>
+        <x-ui.button onclick="document.getElementById('file-input').click()" class="cursor-pointer">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">
                 <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
             Subir y analizar
-        </button>
+        </x-ui.button>
     </div>
 </form>
-
-

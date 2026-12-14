@@ -32,6 +32,10 @@ class DemoUsersSeeder extends Seeder
         $freePlan = Plan::query()->where('slug', 'free')->firstOrFail();
         $proPlan = Plan::query()->where('slug', 'pro')->firstOrFail();
 
+        $freePassword = (string) env('DEMO_FREE_PASSWORD', 'password');
+        $proPassword = (string) env('DEMO_PRO_PASSWORD', 'password');
+        $pro2Password = (string) env('DEMO_PRO2_PASSWORD', $proPassword);
+
         // ---------------------------------------------------------------
         // Free tier demo user
         // ---------------------------------------------------------------
@@ -48,7 +52,7 @@ class DemoUsersSeeder extends Seeder
             ['email' => 'free@auditor-ia.test'],
             [
                 'name' => 'Usuario Free',
-                'password' => 'password',
+                'password' => $freePassword,
                 'organization_id' => $freeOrg->id,
             ],
         );
@@ -62,42 +66,62 @@ class DemoUsersSeeder extends Seeder
         $this->provisionCreditLedger($freeOrg, $freePlan);
 
         // ---------------------------------------------------------------
-        // Pro tier demo user
+        // Pro tier demo users (two isolated organizations for testing)
         // ---------------------------------------------------------------
-        $proOrg = Organization::updateOrCreate(
-            ['slug' => 'demo-pro'],
+        $proProfiles = [
             [
-                'uuid' => (string) Str::uuid(),
-                'name' => 'Demo Pro Org',
-                'is_active' => true,
-            ],
-        );
-
-        User::updateOrCreate(
-            ['email' => 'pro@auditor-ia.test'],
-            [
+                'org_slug' => 'demo-pro',
+                'org_name' => 'Demo Pro Org',
+                'email' => 'pro@auditor-ia.test',
                 'name' => 'Usuario Pro',
-                'password' => 'password',
-                'organization_id' => $proOrg->id,
+                'password' => $proPassword,
             ],
-        );
-
-        Subscription::updateOrCreate(
-            ['organization_id' => $proOrg->id],
             [
-                'plan_id' => $proPlan->id,
-                'status' => SubscriptionStatus::Active,
-                'current_period_start' => now()->startOfMonth(),
-                'current_period_end' => now()->endOfMonth(),
+                'org_slug' => 'demo-pro-empresa',
+                'org_name' => 'Estudio Jurídico Demo Pro',
+                'email' => 'pro2@auditor-ia.test',
+                'name' => 'Usuario Pro Secundario',
+                'password' => $pro2Password,
             ],
-        );
+        ];
 
-        // Provision pro-tier credit ledger
-        $this->provisionCreditLedger($proOrg, $proPlan);
+        foreach ($proProfiles as $profile) {
+            $proOrg = Organization::updateOrCreate(
+                ['slug' => $profile['org_slug']],
+                [
+                    'uuid' => (string) Str::uuid(),
+                    'name' => $profile['org_name'],
+                    'is_active' => true,
+                ],
+            );
+
+            User::updateOrCreate(
+                ['email' => $profile['email']],
+                [
+                    'name' => $profile['name'],
+                    'password' => $profile['password'],
+                    'organization_id' => $proOrg->id,
+                ],
+            );
+
+            Subscription::updateOrCreate(
+                ['organization_id' => $proOrg->id],
+                [
+                    'plan_id' => $proPlan->id,
+                    'status' => SubscriptionStatus::Active,
+                    'current_period_start' => now()->startOfMonth(),
+                    'current_period_end' => now()->endOfMonth(),
+                ],
+            );
+
+            // Provision pro-tier credit ledger
+            $this->provisionCreditLedger($proOrg, $proPlan);
+        }
 
         $this->command?->info('Demo users seeded:');
-        $this->command?->line('  Free → free@auditor-ia.test / password (25 AI credits, weekly refresh)');
-        $this->command?->line('  Pro  → pro@auditor-ia.test / password (500 AI credits, monthly refresh)');
+        $this->command?->line('  Free  → free@auditor-ia.test');
+        $this->command?->line('  Pro 1 → pro@auditor-ia.test');
+        $this->command?->line('  Pro 2 → pro2@auditor-ia.test');
     }
 
     /**

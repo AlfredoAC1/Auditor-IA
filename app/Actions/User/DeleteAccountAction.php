@@ -12,8 +12,6 @@ use Illuminate\Support\Facades\Storage;
 
 final class DeleteAccountAction
 {
-    private const DISK = 'local';
-
     /**
      * Permanently delete the user, their organization, and all associated data.
      *
@@ -27,19 +25,20 @@ final class DeleteAccountAction
     {
         $userId = $user->id;
         $orgId = $user->organization_id;
+        $disk = (string) config('documents.storage.avatar_disk', 'local');
 
         Log::warning('Account deletion initiated.', [
             'user_id' => $userId,
             'organization_id' => $orgId,
         ]);
 
-        DB::transaction(function () use ($user, $orgId): void {
+        DB::transaction(function () use ($user, $orgId, $disk): void {
             // 1. Revoke all API tokens
             $user->tokens()->delete();
 
             // 2. Delete avatar from private storage
             if ($user->avatar_path !== null) {
-                Storage::disk(self::DISK)->delete($user->avatar_path);
+                Storage::disk($disk)->delete($user->avatar_path);
             }
 
             // 3. Wipe the organization (force-deletes even if soft-deleted)

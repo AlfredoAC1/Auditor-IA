@@ -1,14 +1,24 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "version": 2,
-  "buildCommand": "",
-  "outputDirectory": "vercel-dist",
-  "cleanUrls": true,
+  "framework": null,
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "public",
+  "cleanUrls": false,
   "trailingSlash": false,
-  "redirects": [
-    { "source": "/login", "destination": "/demo", "permanent": false },
-    { "source": "/register", "destination": "/demo", "permanent": false },
-    { "source": "/dashboard", "destination": "/demo", "permanent": false }
+  "functions": {
+    "api/index.php": {
+      "runtime": "vercel-php@0.7.4",
+      "maxDuration": 60,
+      "memory": 1024
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index.php"
+    }
   ],
   "headers": [
     {
@@ -27,4 +37,3 @@
     }
   ]
 }
-

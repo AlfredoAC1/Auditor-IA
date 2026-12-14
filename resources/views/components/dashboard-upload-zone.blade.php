@@ -6,9 +6,15 @@
 ])
 
 @php
-    $modelSlug = $selectedModelSlug ?? $selectedModel?->slug ?? 'cerebras-gemma4';
-    $provider = $selectedModel?->provider ?? $currentProvider ?? 'cerebras';
-    $isCerebras = $provider === 'cerebras' || str_contains($modelSlug, 'gemma4') || str_contains($modelSlug, 'cerebras');
+    $modelSlug = $selectedModelSlug ?? $selectedModel?->slug ?? ($isPro ? 'qwen3-max' : 'cerebras-gpt-oss-20b');
+    $provider = $selectedModel?->provider ?? $currentProvider ?? ($isPro ? 'qwen_cloud' : 'cerebras');
+    $maxSizeKb = (int) config('documents.upload.max_size_kb', 51200);
+    $maxSizeMb = (int) max(1, round($maxSizeKb / 1024));
+    $engineLabel = match ($provider) {
+        'qwen_cloud' => 'Motor Pro de Alta Precisión',
+        'cerebras' => 'Inferencia Acelerada',
+        default => 'Motor IA Activo',
+    };
 @endphp
 
 <form id="upload-zone" action="{{ route('dashboard.upload') }}" method="POST" enctype="multipart/form-data" class="bg-surface border border-dashed border-line-strong hover:border-accent rounded-lg p-8 md:p-12 flex flex-col items-center justify-center gap-6 transition-colors">
@@ -26,13 +32,13 @@
     <div class="flex flex-col items-center gap-2 text-center">
         <h2 class="text-2xl tracking-tight">Arrastra tu documento aquí</h2>
         <p class="text-sm text-ink-muted leading-relaxed">
-            PDF o DOCX · hasta 50 MB · marco legal chileno vigente
+            PDF o DOCX · hasta {{ $maxSizeMb }} MB · marco legal chileno vigente
         </p>
         <div class="inline-flex items-center gap-2 mt-1 text-xs text-ink-muted bg-subtle px-3.5 py-1.5 rounded-md border border-line">
             <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
-            <span>Modelo activo: <strong class="font-semibold text-ink">{{ $selectedModel?->display_name ?? 'Gemma 4 31B (Preview)' }}</strong></span>
+            <span>Modelo activo: <strong class="font-semibold text-ink">{{ $selectedModel?->display_name ?? ($isPro ? 'Qwen 3 Max' : 'GPT-OSS 20B') }}</strong></span>
             <span class="text-ink-subtle">·</span>
-            <span>{{ $isCerebras ? 'Cerebras AI (40k Tokens)' : ($provider === 'nvidia_nim' ? 'NVIDIA NIM' : 'Inferencia Acelerada') }}</span>
+            <span>{{ $engineLabel }}</span>
         </div>
     </div>
 

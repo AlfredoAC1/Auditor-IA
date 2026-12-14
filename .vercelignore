@@ -1,7 +1,36 @@
-# Upload ONLY the static demo output and Vercel routing config.
-# Ensures zero PHP backend code, .env files, or secrets ever reach Vercel.
-*
-!vercel.json
-!vercel-dist
-!vercel-dist/**
-
+# Exclude local-only artifacts, secrets, and dev/test files from Vercel uploads
+.git
+.github
+.agents
+.env
+.env.*
+!.env.example
+.phpunit*
+.editorconfig
+.gitattributes
+node_modules
+vendor
+vercel-dist
+tests
+scripts
+storage/*.key
+storage/logs/*
+storage/pail/*
+storage/app/private/*
+storage/app/public/*
+storage/app/recordings/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+database/database.sqlite
+public/build
+public/hot
+public/storage
+public/index.php
+public/.htaccess
+*.log
+benchmark.php
+test_perf.php
+test_perf_baseline.php
+update_env.php
+auditor_ia

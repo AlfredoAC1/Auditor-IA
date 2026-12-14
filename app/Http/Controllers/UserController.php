@@ -110,12 +110,14 @@ final class UserController extends Controller
             abort(403);
         }
 
-        if ($user->avatar_path === null || ! Storage::disk('local')->exists($user->avatar_path)) {
+        $disk = (string) config('documents.storage.avatar_disk', 'local');
+
+        if ($user->avatar_path === null || ! Storage::disk($disk)->exists($user->avatar_path)) {
             abort(404);
         }
 
-        $file = Storage::disk('local')->get($user->avatar_path);
-        $mimeType = Storage::disk('local')->mimeType($user->avatar_path) ?: 'image/jpeg';
+        $file = Storage::disk($disk)->get($user->avatar_path);
+        $mimeType = Storage::disk($disk)->mimeType($user->avatar_path) ?: 'image/jpeg';
 
         return response($file, 200)->header('Content-Type', $mimeType);
     }

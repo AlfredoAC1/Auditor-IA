@@ -73,7 +73,7 @@
             </div>
         </div>
         <a href="{{ route('landing') }}#planes" class="inline-flex items-center gap-1.5 text-xs font-medium text-accent hover:text-accent-hover hover:underline underline-offset-4 self-start sm:self-auto shrink-0">
-            Desbloquear Gemma 4 (31B) & Modelos Pro &rarr;
+            Desbloquear Modelos Pro &amp; Análisis Contextuales &rarr;
         </a>
     </div>
 

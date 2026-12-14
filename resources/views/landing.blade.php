@@ -129,8 +129,10 @@
                     @if ($isStaticDemo ?? false)
                         <x-ui.button size="lg" :href="route('demo.dashboard')">Ir al Dashboard Demo Pro</x-ui.button>
                     @else
-                        <x-ui.button size="lg" :href="route('register')">Crear cuenta gratis</x-ui.button>
-                        <x-ui.button size="lg" variant="secondary" :href="route('dashboard')">Ir al panel</x-ui.button>
+                        @if (config('features.registration_enabled'))
+                            <x-ui.button size="lg" :href="route('register')">Crear cuenta gratis</x-ui.button>
+                        @endif
+                        <x-ui.button size="lg" :variant="config('features.registration_enabled') ? 'secondary' : 'primary'" :href="route('dashboard')">Ir al panel</x-ui.button>
                     @endif
                 </div>
             </x-ui.card>

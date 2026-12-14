@@ -20,7 +20,11 @@
                     <x-ui.button :href="route('demo.dashboard')" size="sm">Ir al Demo Pro</x-ui.button>
                 @else
                     <a href="{{ route('login') }}" class="px-3 py-2 text-sm text-ink-muted hover:text-ink transition-colors">Iniciar sesión</a>
-                    <x-ui.button :href="route('register')" size="sm">Comenzar gratis</x-ui.button>
+                    @if (config('features.registration_enabled'))
+                        <x-ui.button :href="route('register')" size="sm">Comenzar gratis</x-ui.button>
+                    @else
+                        <x-ui.button :href="route('login')" size="sm">Acceder</x-ui.button>
+                    @endif
                 @endif
             </nav>
         </div>

@@ -187,11 +187,14 @@ class DashboardController extends Controller
         /** @var User $user */
         $user = Auth::user();
 
+        $maxSizeKb = (int) config('documents.upload.max_size_kb', 51200);
+        $maxSizeMb = (int) max(1, round($maxSizeKb / 1024));
+
         $validated = $request->validate([
             'file' => [
                 'required',
                 'file',
-                'max:51200',
+                "max:{$maxSizeKb}",
                 'mimetypes:application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document',
             ],
             'model_slug' => ['nullable', 'string', 'exists:ai_models,slug'],
@@ -199,7 +202,7 @@ class DashboardController extends Controller
         ], [
             'file.required' => 'Debe adjuntar un archivo.',
             'file.mimetypes' => 'Solo se permiten archivos PDF y DOCX.',
-            'file.max' => 'El archivo excede el tamaño máximo permitido (50 MB).',
+            'file.max' => "El archivo excede el tamaño máximo permitido ({$maxSizeMb} MB).",
         ]);
 
         $requestedModelSlug = $validated['model_slug'] ?? session('selected_model_slug');

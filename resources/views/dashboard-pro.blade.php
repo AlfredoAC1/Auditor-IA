@@ -88,7 +88,7 @@
             <div class="flex flex-col gap-1">
                 <div class="flex items-center gap-2.5 flex-wrap">
                     <h2 class="text-2xl">Ecosistema de Modelos IA</h2>
-                    <x-ui.badge tone="accent">Cerebras Habilitado</x-ui.badge>
+                    <x-ui.badge tone="accent">Motor Pro Activo</x-ui.badge>
                 </div>
                 <p class="text-sm text-ink-muted">Haz clic en cualquier modelo para seleccionarlo como motor activo de tus análisis.</p>
             </div>
@@ -96,41 +96,56 @@
         </div>
 
         @php
-            $activeSlug = $selectedModelSlug ?? 'cerebras-gemma4';
-            $modelCards = [
-                [
-                    'slug' => 'cerebras-gemma4',
-                    'name' => 'Gemma 4 31B',
-                    'meta' => 'Cerebras AI · Standard (2x)',
-                    'desc' => 'Capacidad de hasta 40.000 tokens de salida para análisis legal exhaustivo y cláusulas detalladas.',
-                    'foot' => 'Inferencia ultra veloz',
-                    'tag' => '40k Tokens',
-                ],
-                [
-                    'slug' => 'llama-70b-versatile',
-                    'name' => 'Llama 3.3 70B',
-                    'meta' => 'Groq Cloud · Standard (2x)',
-                    'desc' => 'Razonamiento jurídico equilibrado y alta precisión en detección de riesgos legales.',
-                    'foot' => 'Respuesta instantánea',
-                    'tag' => null,
-                ],
-                [
-                    'slug' => 'nvidia-llama-70b',
-                    'name' => 'Llama 70B (NIM)',
-                    'meta' => 'NVIDIA NIM · Avanzado (3x)',
-                    'desc' => 'Inferencia corporativa en infraestructura NVIDIA para auditorías críticas.',
-                    'foot' => 'Fidelidad máxima',
-                    'tag' => null,
-                ],
-                [
-                    'slug' => 'llama-8b-instant',
-                    'name' => 'Llama 3.1 8B',
-                    'meta' => 'Groq Cloud · Ligero (1x)',
-                    'desc' => 'Ideal para revisiones preliminares y resúmenes ejecutivos económicos.',
-                    'foot' => '1 Crédito / análisis',
-                    'tag' => null,
-                ],
-            ];
+            $activeSlug = $selectedModelSlug ?? 'qwen3-max';
+            $proModels = ($availableModels ?? collect())->where('provider', 'qwen_cloud')->values();
+
+            $modelCards = $proModels->isNotEmpty()
+                ? $proModels->map(function (\App\Models\AiModel $model): array {
+                    $multiplier = rtrim(rtrim(number_format((float) $model->credit_multiplier, 1, '.', ''), '0'), '.');
+
+                    return [
+                        'slug' => $model->slug,
+                        'name' => $model->display_name,
+                        'meta' => "{$model->tier->label()} ({$multiplier}x)",
+                        'desc' => $model->tier->description(),
+                        'foot' => number_format((int) $model->max_tokens, 0, ',', '.') . ' tokens máx.',
+                        'tag' => $model->slug === 'qwen3-max' ? 'Recomendado' : null,
+                    ];
+                })->all()
+                : [
+                    [
+                        'slug' => 'qwen3-14b',
+                        'name' => 'Qwen 3.5 Flash',
+                        'meta' => 'Ligero (1x)',
+                        'desc' => 'Modelos rápidos y eficientes para análisis básicos.',
+                        'foot' => '4.096 tokens máx.',
+                        'tag' => null,
+                    ],
+                    [
+                        'slug' => 'qwen3-max',
+                        'name' => 'Qwen 3.8 Max',
+                        'meta' => 'Estándar (2x)',
+                        'desc' => 'Modelos balanceados para análisis generales.',
+                        'foot' => '8.192 tokens máx.',
+                        'tag' => 'Recomendado',
+                    ],
+                    [
+                        'slug' => 'qwen3-5-flash',
+                        'name' => 'Qwen 3.8 Flash',
+                        'meta' => 'Avanzado (3x)',
+                        'desc' => 'Modelos potentes para análisis complejos.',
+                        'foot' => '16.384 tokens máx.',
+                        'tag' => null,
+                    ],
+                    [
+                        'slug' => 'qwen-3-7-flash',
+                        'name' => 'Qwen 4 Max',
+                        'meta' => 'Premium (4x)',
+                        'desc' => 'Modelos de última generación para máxima precisión.',
+                        'foot' => '32.768 tokens máx.',
+                        'tag' => null,
+                    ],
+                ];
         @endphp
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">

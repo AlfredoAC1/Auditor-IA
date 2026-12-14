@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace App\Services\System;
 
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Verifies connectivity and configuration for external API services.
+ * Verifies connectivity and configuration for external API services and PostgreSQL/pgvector.
  */
 final class ExternalServiceHealthService
 {
@@ -18,6 +19,9 @@ final class ExternalServiceHealthService
     public function checkAll(): array
     {
         return [
+            'database' => $this->checkDatabase(),
+            'cerebras' => $this->checkCerebras(),
+            'qwen_cloud' => $this->checkQwenCloud(),
             'groq' => $this->checkGroq(),
             'nvidia_nim' => $this->checkNvidiaNim(),
             'unstructured' => $this->checkUnstructured(),
@@ -27,72 +31,92 @@ final class ExternalServiceHealthService
     /**
      * @return array{configured: bool, connected: bool, message: string, details?: array<string, mixed>}
      */
-    public function checkGroq(): array
+    public function checkDatabase(): array
     {
-        $config = (array) config('llm.providers.groq', []);
-        $apiKey = trim((string) ($config['api_key'] ?? ''));
-        $baseUrl = rtrim((string) ($config['base_url'] ?? 'https://api.groq.com/openai/v1'), '/');
-        $model = (string) ($config['model'] ?? 'llama-3.3-70b-versatile');
-
-        if ($apiKey === '') {
-            return [
-                'configured' => false,
-                'connected' => false,
-                'message' => 'GROQ_API_KEY no está configurada.',
-            ];
-        }
+        $driver = DB::connection()->getDriverName();
 
         try {
-            $response = Http::timeout(15)
-                ->withHeaders([
-                    'Authorization' => "Bearer {$apiKey}",
-                ])
-                ->get("{$baseUrl}/models");
+            DB::select('SELECT 1');
 
-            if ($response->failed()) {
-                return [
-                    'configured' => true,
-                    'connected' => false,
-                    'message' => "Groq respondió con estado HTTP {$response->status()}.",
-                    'details' => [
-                        'model' => $model,
-                        'status' => $response->status(),
-                    ],
-                ];
+            $pgvectorAvailable = false;
+            if ($driver === 'pgsql') {
+                $pgvectorAvailable = DB::selectOne("SELECT 1 FROM pg_extension WHERE extname = 'vector'") !== null;
             }
-
-            $models = collect($response->json('data', []))
-                ->pluck('id')
-                ->filter()
-                ->values()
-                ->all();
-
-            $modelAvailable = in_array($model, $models, true);
 
             return [
                 'configured' => true,
-                'connected' => true,
-                'message' => $modelAvailable
-                    ? "Groq conectado. Modelo [{$model}] disponible."
-                    : "Groq conectado, pero el modelo [{$model}] no aparece en la lista.",
+                'connected' => $driver !== 'pgsql' || $pgvectorAvailable,
+                'message' => match (true) {
+                    $driver !== 'pgsql' => "Base de datos [{$driver}] conectada.",
+                    $pgvectorAvailable => 'PostgreSQL conectado con extensión pgvector activa.',
+                    default => 'PostgreSQL conectado, pero la extensión pgvector no está habilitada.',
+                },
                 'details' => [
-                    'model' => $model,
-                    'model_available' => $modelAvailable,
-                    'models_count' => count($models),
+                    'driver' => $driver,
+                    'pgvector' => $pgvectorAvailable,
                 ],
             ];
         } catch (\Throwable $exception) {
-            Log::warning('Groq connectivity check failed.', [
+            Log::warning('Database connectivity check failed.', [
+                'driver' => $driver,
                 'error' => $exception->getMessage(),
             ]);
 
             return [
                 'configured' => true,
                 'connected' => false,
-                'message' => 'No se pudo conectar con Groq: '.$exception->getMessage(),
-                'details' => ['model' => $model],
+                'message' => 'No se pudo conectar a la base de datos: '.$exception->getMessage(),
+                'details' => ['driver' => $driver],
             ];
         }
+    }
+
+    /**
+     * @return array{configured: bool, connected: bool, message: string, details?: array<string, mixed>}
+     */
+    public function checkCerebras(): array
+    {
+        $config = (array) config('llm.providers.cerebras', []);
+
+        return $this->checkOpenAiCompatibleProvider(
+            label: 'Cerebras',
+            envKeyName: 'CEREBRAS_API_KEY',
+            apiKey: trim((string) ($config['api_key'] ?? '')),
+            baseUrl: rtrim((string) ($config['base_url'] ?? 'https://api.cerebras.ai/v1'), '/'),
+            model: (string) ($config['model'] ?? 'gpt-oss-20b'),
+        );
+    }
+
+    /**
+     * @return array{configured: bool, connected: bool, message: string, details?: array<string, mixed>}
+     */
+    public function checkQwenCloud(): array
+    {
+        $config = (array) config('llm.providers.qwen_cloud', []);
+
+        return $this->checkOpenAiCompatibleProvider(
+            label: 'Qwen Cloud',
+            envKeyName: 'QWEN_API_KEY',
+            apiKey: trim((string) ($config['api_key'] ?? '')),
+            baseUrl: rtrim((string) ($config['base_url'] ?? 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1'), '/'),
+            model: (string) ($config['model'] ?? 'qwen3-max'),
+        );
+    }
+
+    /**
+     * @return array{configured: bool, connected: bool, message: string, details?: array<string, mixed>}
+     */
+    public function checkGroq(): array
+    {
+        $config = (array) config('llm.providers.groq', []);
+
+        return $this->checkOpenAiCompatibleProvider(
+            label: 'Groq',
+            envKeyName: 'GROQ_API_KEY',
+            apiKey: trim((string) ($config['api_key'] ?? '')),
+            baseUrl: rtrim((string) ($config['base_url'] ?? 'https://api.groq.com/openai/v1'), '/'),
+            model: (string) ($config['model'] ?? 'llama-3.3-70b-versatile'),
+        );
     }
 
     /**
@@ -101,76 +125,18 @@ final class ExternalServiceHealthService
     public function checkNvidiaNim(): array
     {
         $config = (array) config('llm.providers.nvidia_nim', []);
-        $apiKey = trim((string) ($config['api_key'] ?? ''));
-        $baseUrl = rtrim((string) ($config['base_url'] ?? 'https://integrate.api.nvidia.com/v1'), '/');
-        $model = (string) ($config['model'] ?? 'meta/llama-3.3-70b-instruct');
         $rpm = (int) ($config['rate_limit_rpm'] ?? 40);
 
-        if ($apiKey === '') {
-            return [
-                'configured' => false,
-                'connected' => false,
-                'message' => 'NVIDIA_NIM_API_KEY no está configurada.',
-            ];
-        }
-
-        try {
-            $response = Http::timeout(15)
-                ->withHeaders([
-                    'Authorization' => "Bearer {$apiKey}",
-                    'Accept' => 'application/json',
-                ])
-                ->get("{$baseUrl}/models");
-
-            if ($response->failed()) {
-                return [
-                    'configured' => true,
-                    'connected' => false,
-                    'message' => "NVIDIA NIM respondió con estado HTTP {$response->status()}.",
-                    'details' => [
-                        'model' => $model,
-                        'status' => $response->status(),
-                        'rate_limit_rpm' => $rpm,
-                    ],
-                ];
-            }
-
-            $models = collect($response->json('data', []))
-                ->pluck('id')
-                ->filter()
-                ->values()
-                ->all();
-
-            $modelAvailable = in_array($model, $models, true);
-
-            return [
-                'configured' => true,
-                'connected' => true,
-                'message' => $modelAvailable
-                    ? "NVIDIA NIM conectado. Modelo [{$model}] disponible (Límite: {$rpm} RPM)."
-                    : "NVIDIA NIM conectado, pero el modelo [{$model}] no aparece en la lista.",
-                'details' => [
-                    'model' => $model,
-                    'model_available' => $modelAvailable,
-                    'models_count' => count($models),
-                    'rate_limit_rpm' => $rpm,
-                ],
-            ];
-        } catch (\Throwable $exception) {
-            Log::warning('NVIDIA NIM connectivity check failed.', [
-                'error' => $exception->getMessage(),
-            ]);
-
-            return [
-                'configured' => true,
-                'connected' => false,
-                'message' => 'No se pudo conectar con NVIDIA NIM: '.$exception->getMessage(),
-                'details' => [
-                    'model' => $model,
-                    'rate_limit_rpm' => $rpm,
-                ],
-            ];
-        }
+        return $this->checkOpenAiCompatibleProvider(
+            label: 'NVIDIA NIM',
+            envKeyName: 'NVIDIA_NIM_API_KEY',
+            apiKey: trim((string) ($config['api_key'] ?? '')),
+            baseUrl: rtrim((string) ($config['base_url'] ?? 'https://integrate.api.nvidia.com/v1'), '/'),
+            model: (string) ($config['model'] ?? 'meta/llama-3.3-70b-instruct'),
+            extraHeaders: ['Accept' => 'application/json'],
+            extraDetails: ['rate_limit_rpm' => $rpm],
+            connectedSuffix: " (Límite: {$rpm} RPM)",
+        );
     }
 
     /**
@@ -200,6 +166,7 @@ final class ExternalServiceHealthService
 
         try {
             $response = Http::timeout(15)
+                ->withoutRedirecting()
                 ->withHeaders([
                     'unstructured-api-key' => $apiKey,
                     'Accept' => 'application/json',
@@ -244,6 +211,84 @@ final class ExternalServiceHealthService
                 'connected' => false,
                 'message' => 'No se pudo conectar con Unstructured: '.$exception->getMessage(),
                 'details' => ['api_url' => $apiUrl],
+            ];
+        }
+    }
+
+    /**
+     * Probe an OpenAI-compatible `/models` endpoint uniformly.
+     *
+     * @param  array<string, string>  $extraHeaders
+     * @param  array<string, mixed>  $extraDetails
+     * @return array{configured: bool, connected: bool, message: string, details?: array<string, mixed>}
+     */
+    private function checkOpenAiCompatibleProvider(
+        string $label,
+        string $envKeyName,
+        string $apiKey,
+        string $baseUrl,
+        string $model,
+        array $extraHeaders = [],
+        array $extraDetails = [],
+        string $connectedSuffix = '',
+    ): array {
+        if ($apiKey === '') {
+            return [
+                'configured' => false,
+                'connected' => false,
+                'message' => "{$envKeyName} no está configurada.",
+            ];
+        }
+
+        try {
+            $response = Http::timeout(15)
+                ->withHeaders(array_merge([
+                    'Authorization' => "Bearer {$apiKey}",
+                ], $extraHeaders))
+                ->get("{$baseUrl}/models");
+
+            if ($response->failed()) {
+                return [
+                    'configured' => true,
+                    'connected' => false,
+                    'message' => "{$label} respondió con estado HTTP {$response->status()}.",
+                    'details' => array_merge([
+                        'model' => $model,
+                        'status' => $response->status(),
+                    ], $extraDetails),
+                ];
+            }
+
+            $models = collect($response->json('data', []))
+                ->pluck('id')
+                ->filter()
+                ->values()
+                ->all();
+
+            $modelAvailable = in_array($model, $models, true);
+
+            return [
+                'configured' => true,
+                'connected' => true,
+                'message' => $modelAvailable
+                    ? "{$label} conectado. Modelo [{$model}] disponible{$connectedSuffix}."
+                    : "{$label} conectado, pero el modelo [{$model}] no aparece en la lista.",
+                'details' => array_merge([
+                    'model' => $model,
+                    'model_available' => $modelAvailable,
+                    'models_count' => count($models),
+                ], $extraDetails),
+            ];
+        } catch (\Throwable $exception) {
+            Log::warning("{$label} connectivity check failed.", [
+                'error' => $exception->getMessage(),
+            ]);
+
+            return [
+                'configured' => true,
+                'connected' => false,
+                'message' => "No se pudo conectar con {$label}: ".$exception->getMessage(),
+                'details' => array_merge(['model' => $model], $extraDetails),
             ];
         }
     }

@@ -380,6 +380,8 @@ class ExternalServiceHealthServiceTest extends TestCase
     public function test_check_all_aggregates_all_service_checks(): void
     {
         config([
+            'llm.providers.cerebras.api_key' => 'cerebras-key',
+            'llm.providers.qwen_cloud.api_key' => 'qwen-key',
             'llm.providers.groq.api_key' => 'groq-key',
             'llm.providers.nvidia_nim.api_key' => 'nvidia-key',
             'documents.unstructured.api_url' => 'https://api.unstructured.io',
@@ -387,6 +389,8 @@ class ExternalServiceHealthServiceTest extends TestCase
         ]);
 
         Http::fake([
+            'https://api.cerebras.ai/v1/models' => Http::response(['data' => [['id' => 'gpt-oss-20b']]], 200),
+            'https://dashscope-intl.aliyuncs.com/compatible-mode/v1/models' => Http::response(['data' => [['id' => 'qwen3-max']]], 200),
             'https://api.groq.com/openai/v1/models' => Http::response(['data' => [['id' => 'llama-3.3-70b-versatile']]], 200),
             'https://integrate.api.nvidia.com/v1/models' => Http::response(['data' => [['id' => 'meta/llama-3.3-70b-instruct']]], 200),
             'https://api.unstructured.io/healthcheck' => Http::response([], 200),
@@ -394,12 +398,37 @@ class ExternalServiceHealthServiceTest extends TestCase
 
         $result = $this->service->checkAll();
 
+        $this->assertArrayHasKey('database', $result);
+        $this->assertArrayHasKey('cerebras', $result);
+        $this->assertArrayHasKey('qwen_cloud', $result);
         $this->assertArrayHasKey('groq', $result);
         $this->assertArrayHasKey('nvidia_nim', $result);
         $this->assertArrayHasKey('unstructured', $result);
 
+        $this->assertTrue($result['database']['connected']);
+        $this->assertTrue($result['cerebras']['connected']);
+        $this->assertTrue($result['qwen_cloud']['connected']);
         $this->assertTrue($result['groq']['connected']);
         $this->assertTrue($result['nvidia_nim']['connected']);
         $this->assertTrue($result['unstructured']['connected']);
+    }
+
+    public function test_cerebras_and_qwen_cloud_return_unconfigured_when_keys_are_missing(): void
+    {
+        config([
+            'llm.providers.cerebras.api_key' => '',
+            'llm.providers.qwen_cloud.api_key' => '',
+        ]);
+
+        $cerebras = $this->service->checkCerebras();
+        $qwen = $this->service->checkQwenCloud();
+
+        $this->assertFalse($cerebras['configured']);
+        $this->assertFalse($cerebras['connected']);
+        $this->assertEquals('CEREBRAS_API_KEY no está configurada.', $cerebras['message']);
+
+        $this->assertFalse($qwen['configured']);
+        $this->assertFalse($qwen['connected']);
+        $this->assertEquals('QWEN_API_KEY no está configurada.', $qwen['message']);
     }
 }

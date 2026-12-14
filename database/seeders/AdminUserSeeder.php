@@ -33,12 +33,14 @@ class AdminUserSeeder extends Seeder
             ],
         );
 
+        $adminPassword = (string) env('ADMIN_DEFAULT_PASSWORD', 'password');
+
         // 2. Create or update the Administrator User
         $adminUser = User::updateOrCreate(
             ['email' => 'admin@auditor-ia.test'],
             [
                 'name' => 'Administrador Auditor-IA',
-                'password' => 'password',
+                'password' => $adminPassword,
                 'role' => UserRole::Admin,
                 'organization_id' => $adminOrg->id,
             ],
@@ -79,6 +81,6 @@ class AdminUserSeeder extends Seeder
             );
         }
 
-        $this->command?->info('Admin user seeded: admin@auditor-ia.test / password');
+        $this->command?->info('Admin user seeded: admin@auditor-ia.test');
     }
 }

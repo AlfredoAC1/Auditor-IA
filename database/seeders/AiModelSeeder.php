@@ -82,9 +82,9 @@ class AiModelSeeder extends Seeder
             ],
             [
                 'slug' => 'qwen3-14b',
-                'display_name' => 'Qwen 3 14B',
+                'display_name' => 'Qwen 3.5 Flash',
                 'provider' => 'qwen_cloud',
-                'provider_model_id' => 'qwen3-14b',
+                'provider_model_id' => 'qwen3.5-flash',
                 'tier' => AiModelTier::Lightweight,
                 'max_tokens' => 4096,
                 'is_active' => true, // Pro/Lifetime Lightweight
@@ -95,9 +95,9 @@ class AiModelSeeder extends Seeder
             // ---------------------------------------------------------------
             [
                 'slug' => 'qwen3-max',
-                'display_name' => 'Qwen 3 Max',
+                'display_name' => 'Qwen 3.8 Max',
                 'provider' => 'qwen_cloud',
-                'provider_model_id' => 'qwen3-max',
+                'provider_model_id' => 'qwen3.8-max',
                 'tier' => AiModelTier::Standard,
                 'max_tokens' => 8192,
                 'is_active' => true, // Pro/Lifetime Standard
@@ -108,9 +108,9 @@ class AiModelSeeder extends Seeder
             // ---------------------------------------------------------------
             [
                 'slug' => 'qwen3-5-flash',
-                'display_name' => 'Qwen 3.5 Flash',
+                'display_name' => 'Qwen 3.8 Flash',
                 'provider' => 'qwen_cloud',
-                'provider_model_id' => 'qwen3.5-flash',
+                'provider_model_id' => 'qwen3.8-flash',
                 'tier' => AiModelTier::Advanced,
                 'max_tokens' => 16384,
                 'is_active' => true, // Pro/Lifetime Advanced
@@ -121,9 +121,9 @@ class AiModelSeeder extends Seeder
             // ---------------------------------------------------------------
             [
                 'slug' => 'qwen-3-7-flash',
-                'display_name' => 'Qwen 3.7 Flash',
+                'display_name' => 'Qwen 4 Max',
                 'provider' => 'qwen_cloud',
-                'provider_model_id' => 'qwen-3.7-flash',
+                'provider_model_id' => 'qwen4-max',
                 'tier' => AiModelTier::Premium,
                 'max_tokens' => 32768,
                 'is_active' => true, // Pro/Lifetime Premium

@@ -11,7 +11,7 @@ class CheckExternalServicesCommand extends Command
 {
     protected $signature = 'services:check';
 
-    protected $description = 'Verifica la configuración y conectividad de Groq y Unstructured';
+    protected $description = 'Verifica la configuración y conectividad de PostgreSQL, Cerebras, Qwen Cloud, Groq, NVIDIA NIM y Unstructured';
 
     public function handle(ExternalServiceHealthService $healthService): int
     {

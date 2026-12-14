@@ -11,23 +11,23 @@ use Illuminate\Support\Facades\Storage;
 
 final class UpdateAvatarAction
 {
-    private const DISK = 'local';
-
     /**
      * Store the new avatar, delete the old one, and persist the path.
      */
     public function execute(User $user, UploadedFile $file): string
     {
+        $disk = (string) config('documents.storage.avatar_disk', 'local');
+
         // Remove the previous avatar if it exists
         if ($user->avatar_path !== null) {
-            Storage::disk(self::DISK)->delete($user->avatar_path);
+            Storage::disk($disk)->delete($user->avatar_path);
         }
 
         $extension = $file->getClientOriginalExtension();
         $path = $file->storeAs(
             "avatars/{$user->id}",
             "avatar.{$extension}",
-            self::DISK,
+            $disk,
         );
 
         if ($path === false) {

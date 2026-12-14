@@ -34,6 +34,7 @@ return [
 
     'storage' => [
         'disk' => env('DOCUMENT_STORAGE_DISK', 'local'),
+        'avatar_disk' => env('AVATAR_STORAGE_DISK', env('DOCUMENT_STORAGE_DISK', 'local')),
         'base_path' => 'documents',
     ],
 

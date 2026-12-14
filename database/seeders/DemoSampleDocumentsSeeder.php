@@ -53,7 +53,7 @@ class DemoSampleDocumentsSeeder extends Seeder
                     'original_filename' => $filename,
                     'stored_filename' => $item['slug'].'.pdf',
                     'storage_path' => 'demo-samples/'.$item['slug'],
-                    'disk' => config('documents.storage_disk', 'local'),
+                    'disk' => config('documents.storage.disk', 'local'),
                     'mime_type' => (string) $item['mime_type'],
                     'file_size_bytes' => (int) $item['file_size_bytes'],
                     'status' => DocumentStatus::Processed,

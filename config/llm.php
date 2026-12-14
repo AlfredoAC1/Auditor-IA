@@ -69,7 +69,7 @@ return [
         'qwen_cloud' => [
             // Bridge: supports both QWEN_API_KEY and legacy QWEN_CLOUD_API_KEY naming.
             'api_key' => env('QWEN_API_KEY', env('QWEN_CLOUD_API_KEY')),
-            'model' => env('QWEN_MODEL', 'qwen3-max'),
+            'model' => env('QWEN_MODEL', 'qwen3.8-flash'),
             // DashScope international endpoint (OpenAI-compatible mode).
             'base_url' => env('QWEN_BASE_URL', 'https://dashscope-intl.aliyuncs.com/compatible-mode/v1'),
             'max_tokens' => (int) env('QWEN_MAX_TOKENS', 16384),
@@ -77,12 +77,15 @@ return [
             'timeout_seconds' => (int) env('QWEN_TIMEOUT', 180),
             'rate_limit_rpm' => 0,
             'extra_headers' => [],
+            'extra_body' => [
+                'enable_thinking' => filter_var(env('QWEN_ENABLE_THINKING', false), FILTER_VALIDATE_BOOL),
+            ],
             // Model tier mapping for Pro & Lifetime users
             'tier_models' => [
-                'lightweight' => env('QWEN_MODEL_LIGHTWEIGHT', 'qwen3-14b'),
-                'standard' => env('QWEN_MODEL_STANDARD', 'qwen3-max'),
-                'advanced' => env('QWEN_MODEL_ADVANCED', 'qwen3.5-flash'),
-                'premium' => env('QWEN_MODEL_PREMIUM', 'qwen-3.7-flash'),
+                'lightweight' => env('QWEN_MODEL_LIGHTWEIGHT', 'qwen3.5-flash'),
+                'standard' => env('QWEN_MODEL_STANDARD', 'qwen3.8-flash'),
+                'advanced' => env('QWEN_MODEL_ADVANCED', 'qwen-flash'),
+                'premium' => env('QWEN_MODEL_PREMIUM', 'qwen3.8-flash'),
             ],
             // Tier max token budgets
             'tier_max_tokens' => [

@@ -24,5 +24,12 @@ final readonly class LlmProviderConfig
         public int $rateLimitRpm = 0,
         /** Extra headers to merge into every request (e.g. custom auth schemes). */
         public array $extraHeaders = [],
+        /**
+         * Extra top-level body parameters merged into the chat completion payload
+         * (e.g. ['enable_thinking' => false] for DashScope hybrid reasoning models).
+         *
+         * @var array<string, mixed>
+         */
+        public array $extraBody = [],
     ) {}
 }

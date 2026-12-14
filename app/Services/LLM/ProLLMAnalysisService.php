@@ -61,11 +61,12 @@ final class ProLLMAnalysisService implements LLMAnalysisServiceInterface
         AnalysisType $analysisType,
         Document $document,
         ?string $overrideModel = null,
+        ?AiModelTier $overrideTier = null,
     ): array {
         @set_time_limit(300);
         @ini_set('max_execution_time', '300');
 
-        [$config, $tier] = $this->resolveConfigAndTier($overrideModel);
+        [$config, $tier] = $this->resolveConfigAndTier($overrideModel, $overrideTier);
         $this->guardApiKey($config);
 
         $documentContent = $this->truncateContent($documentContent, $tier);
@@ -227,7 +228,7 @@ final class ProLLMAnalysisService implements LLMAnalysisServiceInterface
      *
      * @return array{0: LlmProviderConfig, 1: AiModelTier}
      */
-    private function resolveConfigAndTier(?string $overrideModel): array
+    private function resolveConfigAndTier(?string $overrideModel, ?AiModelTier $overrideTier = null): array
     {
         $cfg = (array) config('llm.providers.qwen_cloud', []);
 
@@ -253,8 +254,8 @@ final class ProLLMAnalysisService implements LLMAnalysisServiceInterface
             $modelId = $overrideModel;
         }
 
-        // Determine tier based on model ID or slug
-        $tier = $this->determineTier($modelId);
+        // Determine tier based on explicit override, or model ID/slug
+        $tier = $overrideTier ?? $this->determineTier($modelId);
 
         // If no model ID supplied or resolved, use configured model for this tier
         if ($modelId === null || $modelId === '') {
@@ -262,6 +263,13 @@ final class ProLLMAnalysisService implements LLMAnalysisServiceInterface
         }
 
         $maxTokens = (int) ($tierMaxTokens[$tier->value] ?? ($cfg['max_tokens'] ?? 16384));
+
+        $defaultExtraBody = (str_contains(strtolower($modelId), 'qwen3') || str_contains(strtolower($modelId), 'qwen4'))
+            ? ['enable_thinking' => false]
+            : [];
+        $extraBody = array_key_exists('extra_body', $cfg)
+            ? (array) $cfg['extra_body']
+            : $defaultExtraBody;
 
         $config = new LlmProviderConfig(
             provider: 'qwen_cloud',
@@ -273,6 +281,7 @@ final class ProLLMAnalysisService implements LLMAnalysisServiceInterface
             timeoutSeconds: (int) ($cfg['timeout_seconds'] ?? 180),
             rateLimitRpm: 0,
             extraHeaders: (array) ($cfg['extra_headers'] ?? []),
+            extraBody: $extraBody,
         );
 
         return [$config, $tier];

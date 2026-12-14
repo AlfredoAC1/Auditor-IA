@@ -123,7 +123,7 @@
                     ],
                     [
                         'slug' => 'qwen3-max',
-                        'name' => 'Qwen 3.8 Max',
+                        'name' => 'Qwen 3.8 Flash',
                         'meta' => 'Estándar (2x)',
                         'desc' => 'Modelos balanceados para análisis generales.',
                         'foot' => '8.192 tokens máx.',
@@ -131,7 +131,7 @@
                     ],
                     [
                         'slug' => 'qwen3-5-flash',
-                        'name' => 'Qwen 3.8 Flash',
+                        'name' => 'Qwen Flash',
                         'meta' => 'Avanzado (3x)',
                         'desc' => 'Modelos potentes para análisis complejos.',
                         'foot' => '16.384 tokens máx.',
@@ -139,7 +139,7 @@
                     ],
                     [
                         'slug' => 'qwen-3-7-flash',
-                        'name' => 'Qwen 4 Max',
+                        'name' => 'Qwen 3.8 Flash (Profundo)',
                         'meta' => 'Premium (4x)',
                         'desc' => 'Modelos de última generación para máxima precisión.',
                         'foot' => '32.768 tokens máx.',

@@ -103,7 +103,7 @@ class OpenAiCompatibleAdapter implements LlmProviderAdapterInterface
         string $systemPrompt,
         string $userPrompt,
     ): array {
-        return [
+        return array_merge([
             'model' => $config->model,
             'messages' => [
                 ['role' => 'system', 'content' => $systemPrompt],
@@ -112,7 +112,7 @@ class OpenAiCompatibleAdapter implements LlmProviderAdapterInterface
             'max_tokens' => $config->maxTokens,
             'temperature' => $config->temperature,
             'response_format' => ['type' => 'json_object'],
-        ];
+        ], $config->extraBody);
     }
 
     /**

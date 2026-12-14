@@ -13,8 +13,9 @@ use App\Models\DocumentAnalysis;
 use App\Models\Organization;
 use App\Services\Billing\AiCreditService;
 use App\Services\Documents\DocumentParsingService;
-use App\Services\LLM\LlmAnalysisService;
+use App\Services\Documents\DocumentTypeResolver;
 use App\Services\LLM\LlmServiceResolver;
+use App\Services\LLM\ProLLMAnalysisService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -65,7 +66,9 @@ class ProcessDocumentJob implements ShouldQueue
     public function handle(
         DocumentParsingService $parsingService,
         AiCreditService $creditService,
+        ?DocumentTypeResolver $typeResolver = null,
     ): void {
+        $typeResolver ??= app(DocumentTypeResolver::class);
         @set_time_limit(300);
         @ini_set('max_execution_time', '300');
 
@@ -149,12 +152,20 @@ class ProcessDocumentJob implements ShouldQueue
             $llmService = $resolver->resolveForOrganization($organization);
 
             try {
-                $analysisResult = $llmService->analyze(
-                    documentContent: $compactContent,
-                    analysisType: AnalysisType::FullSummary,
-                    document: $document,
-                    overrideModel: $modelIdentifier,
-                );
+                $analysisResult = $llmService instanceof ProLLMAnalysisService
+                    ? $llmService->analyze(
+                        documentContent: $compactContent,
+                        analysisType: AnalysisType::FullSummary,
+                        document: $document,
+                        overrideModel: $modelIdentifier,
+                        overrideTier: $aiModel?->tier,
+                    )
+                    : $llmService->analyze(
+                        documentContent: $compactContent,
+                        analysisType: AnalysisType::FullSummary,
+                        document: $document,
+                        overrideModel: $modelIdentifier,
+                    );
 
                 $aiModelToCharge = $aiModel
                     ?? AiModel::query()->where('provider', $provider)->where('is_active', true)->first()
@@ -189,12 +200,27 @@ class ProcessDocumentJob implements ShouldQueue
                     'version' => 1,
                 ]);
 
+                if ($document->document_type === null) {
+                    $detectedType = is_string($analysisResult['content']['tipo_documento'] ?? null)
+                        ? $analysisResult['content']['tipo_documento']
+                        : null;
+
+                    $resolvedDocumentType = $typeResolver->resolve($detectedType, $document->original_filename);
+
+                    if ($resolvedDocumentType !== null) {
+                        $document->update(['document_type' => $resolvedDocumentType]);
+                    }
+                }
+
                 $organization = $document->organization;
                 $user = $document->uploader;
 
                 if ($organization !== null && $user !== null) {
                     $creditService->deductCredits($organization, $user, $aiModelToCharge, $analysis);
                 }
+
+                $document->transitionTo(DocumentStatus::Processed);
+                $document->update(['processed_at' => now()]);
             } catch (\Throwable $llmException) {
                 Log::warning('Automatic document analysis failed, but document was parsed successfully.', [
                     'document_id' => $document->id,
@@ -214,10 +240,19 @@ class ProcessDocumentJob implements ShouldQueue
                     'status' => DocumentStatus::Failed,
                     'version' => 1,
                 ]);
-            }
 
-            $document->transitionTo(DocumentStatus::Processed);
-            $document->update(['processed_at' => now()]);
+                if ($document->canTransitionTo(DocumentStatus::Failed)) {
+                    $document->transitionTo(DocumentStatus::Failed);
+                    $document->update([
+                        'metadata' => array_merge(
+                            $document->metadata ?? [],
+                            ['last_error' => $llmException->getMessage()],
+                        ),
+                    ]);
+                }
+
+                return;
+            }
 
             Log::info('Document processing completed.', [
                 'document_id' => $document->id,

@@ -92,8 +92,8 @@ final class ProductionReadinessTest extends TestCase
 
         $dashboard = $this->actingAs($user)->get(route('dashboard'));
         $dashboard->assertOk();
-        $dashboard->assertSee('Qwen 3.8 Max');
         $dashboard->assertSee('Qwen 3.8 Flash');
+        $dashboard->assertSee('Qwen Flash');
         $dashboard->assertDontSee('cerebras-gemma4');
 
         $switchResponse = $this->actingAs($user)->post(route('dashboard.model'), [

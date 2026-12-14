@@ -10,6 +10,11 @@ define('LARAVEL_START', microtime(true));
 $isVercel = isset($_SERVER['VERCEL']) || isset($_ENV['VERCEL']) || getenv('VERCEL') !== false;
 
 if ($isVercel) {
+    // Prevent Symfony Request::getBaseUrl() from stripping '/api' on '/api/*' requests
+    // because Vercel invokes this entrypoint at '/api/index.php'.
+    $_SERVER['SCRIPT_NAME'] = '/index.php';
+    $_SERVER['PHP_SELF'] = '/index.php';
+
     $writableDirectories = [
         '/tmp/storage/app/private',
         '/tmp/storage/app/public',

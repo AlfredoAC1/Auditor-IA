@@ -21,6 +21,11 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
 
+        $middleware->prependToPriorityList(
+            \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
+            EnsureFeatureEnabled::class,
+        );
+
         $middleware->alias([
             'admin' => EnsureUserIsAdmin::class,
             'feature' => EnsureFeatureEnabled::class,

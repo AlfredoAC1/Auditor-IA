@@ -57,6 +57,10 @@ final class ProductionReadinessTest extends TestCase
             'organization_id' => $org->id,
         ]);
 
+        $this->getJson('/api/v1/documents')
+            ->assertForbidden()
+            ->assertJsonPath('message', 'Este servicio se encuentra deshabilitado temporalmente.');
+
         Sanctum::actingAs($user);
 
         $this->getJson('/api/v1/documents')

@@ -12,7 +12,10 @@
 
     <div id="ancillary-tutorial-card" class="fixed bottom-6 right-6 w-[360px] max-w-[calc(100vw-32px)] bg-surface border border-line rounded-lg shadow-hairline p-6 flex flex-col gap-4 transform transition-all duration-150 scale-95 opacity-0 translate-y-4 hidden" style="z-index: 9999;">
         <div class="flex items-center justify-between gap-3">
-            <x-ui.badge tone="accent">Nueva Función PRO</x-ui.badge>
+            <div class="flex items-center gap-2">
+                <x-ui.wordmark size="sm" icon-only variant="brown" />
+                <x-ui.badge tone="accent">Nueva Función PRO</x-ui.badge>
+            </div>
             <button onclick="dismissAncillaryTutorial(false)" class="text-xs text-ink-muted hover:text-ink transition-colors cursor-pointer">
                 Omitir
             </button>

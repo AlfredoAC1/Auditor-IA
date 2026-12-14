@@ -74,6 +74,11 @@ final class StaticDemoExportTest extends TestCase
             '404.html',
             'demo/index.html',
             'build/manifest.json',
+            'images/black_logo.png',
+            'images/black_logo_text.png',
+            'images/brown_logo.png',
+            'images/brown_logo_text.png',
+            'images/favicon.png',
             'images/logo.png',
             'images/text-logo.png',
         ];

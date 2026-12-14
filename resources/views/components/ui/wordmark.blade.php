@@ -1,18 +1,42 @@
 @props([
     'size' => 'md',
+    'variant' => 'black',
+    'iconOnly' => false,
 ])
 
 @php
-    $sizes = [
-        'sm' => ['text-lg', 'w-6 h-6 text-[13px]'],
-        'md' => ['text-[22px]', 'w-7 h-7 text-[15px]'],
-        'lg' => ['text-3xl', 'w-9 h-9 text-lg'],
+    $wordmarkSizes = [
+        'xs' => 'h-4 w-auto',
+        'sm' => 'h-6 w-auto',
+        'md' => 'h-7 w-auto',
+        'lg' => 'h-9 w-auto',
     ];
-    [$textSize, $markSize] = $sizes[$size] ?? $sizes['md'];
+
+    $iconSizes = [
+        'xs' => 'w-4 h-4',
+        'sm' => 'w-6 h-6',
+        'md' => 'w-8 h-8',
+        'lg' => 'w-10 h-10',
+    ];
+
+    $isBrown = $variant === 'brown';
+    $assetPath = match (true) {
+        $iconOnly && $isBrown => 'images/brown_logo.png',
+        $iconOnly && ! $isBrown => 'images/black_logo.png',
+        ! $iconOnly && $isBrown => 'images/brown_logo_text.png',
+        default => 'images/black_logo_text.png',
+    };
+
+    $sizeClasses = $iconOnly
+        ? ($iconSizes[$size] ?? $iconSizes['md'])
+        : ($wordmarkSizes[$size] ?? $wordmarkSizes['md']);
 @endphp
 
-<span {{ $attributes->merge(['class' => 'inline-flex items-center gap-2.5 select-none']) }}>
-    <span class="{{ $markSize }} inline-flex items-center justify-center rounded-md bg-ink text-canvas font-serif font-medium leading-none" aria-hidden="true">§</span>
-    <span class="{{ $textSize }} font-serif font-medium tracking-tight text-ink leading-none">Auditor<span class="text-ink-muted">-IA</span></span>
-</span>
+<img
+    src="{{ asset($assetPath) }}"
+    alt="{{ $attributes->get('alt', 'Auditor-IA') }}"
+    decoding="async"
+    draggable="false"
+    {{ $attributes->except('alt')->merge(['class' => "inline-block object-contain select-none shrink-0 {$sizeClasses}"]) }}
+>
 

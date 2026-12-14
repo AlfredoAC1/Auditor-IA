@@ -141,7 +141,10 @@
                                 <p class="text-sm md:text-base text-ink-muted leading-relaxed">{{ $step->summary }}</p>
                             </div>
                             <div class="flex items-center justify-between border-t border-line pt-4 text-xs text-ink-subtle">
-                                <span>Auditor-IA · Flujo verificado</span>
+                                <span class="inline-flex items-center gap-2">
+                                    <x-ui.wordmark size="xs" icon-only variant="brown" />
+                                    <span>Auditor-IA · Flujo verificado</span>
+                                </span>
                                 <span class="font-mono">{{ $step->key }}</span>
                             </div>
                         </div>

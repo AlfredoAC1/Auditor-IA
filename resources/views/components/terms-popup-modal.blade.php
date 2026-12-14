@@ -12,7 +12,10 @@
 
             {{-- Header --}}
             <div class="px-6 sm:px-8 pt-7 pb-6 border-b border-line">
-                <p class="text-xs text-ink-muted mb-3">Aviso de entrada · Términos y requisitos</p>
+                <div class="flex items-center gap-2.5 mb-3">
+                    <x-ui.wordmark size="sm" icon-only variant="brown" />
+                    <p class="text-xs text-ink-muted">Aviso de entrada · Términos y requisitos</p>
+                </div>
                 <h2 id="terms-popup-title" class="text-2xl sm:text-3xl leading-tight mb-2">Antes de comenzar en Auditor-IA</h2>
                 <p class="text-sm text-ink-muted">Lea y acepte las condiciones legales y los requisitos esenciales de uso del servicio.</p>
             </div>

@@ -11,7 +11,7 @@
 
         <div class="flex flex-col gap-5">
             <a href="{{ route('landing') }}" class="inline-flex items-center self-start rounded-md" aria-label="Auditor-IA, inicio">
-                <x-ui.wordmark />
+                <x-ui.wordmark variant="brown" />
             </a>
 
             <div class="flex flex-col gap-1.5">

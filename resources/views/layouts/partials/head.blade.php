@@ -7,7 +7,7 @@
 @endif
 <title>@yield('title', 'Auditor-IA — Auditoría contractual con IA')</title>
 
-<link rel="icon" type="image/svg+xml" href="{{ asset('images/mark.svg') }}">
+<link rel="icon" type="image/png" href="{{ asset('images/favicon.png') }}">
 <link rel="apple-touch-icon" href="{{ asset('images/logo.png') }}">
 
 @vite(['resources/css/app.css', 'resources/js/app.js'])

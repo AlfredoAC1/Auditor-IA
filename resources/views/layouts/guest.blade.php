@@ -37,7 +37,7 @@
     <footer class="border-t border-line bg-canvas">
         <div class="max-w-6xl mx-auto px-6 py-12 grid gap-8 md:grid-cols-[1.4fr_1fr] items-start">
             <div class="flex flex-col gap-4">
-                <x-ui.wordmark size="sm" />
+                <x-ui.wordmark size="sm" variant="brown" />
                 <p class="text-sm text-ink-muted max-w-sm leading-relaxed">
                     Auditoría contractual asistida por inteligencia artificial, con trazabilidad completa y aislamiento por organización.
                 </p>

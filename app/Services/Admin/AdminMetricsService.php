@@ -133,7 +133,7 @@ final class AdminMetricsService
             ->has('analyses')
             ->withSum('analyses as in_tokens', 'input_tokens')
             ->withSum('analyses as out_tokens', 'output_tokens')
-            ->orderByDesc(DB::raw('COALESCE(in_tokens, 0) + COALESCE(out_tokens, 0)'))
+            ->orderByDesc(DB::raw('COALESCE((select sum(COALESCE(input_tokens, 0) + COALESCE(output_tokens, 0)) from document_analyses where users.id = document_analyses.requested_by), 0)'))
             ->limit($limit)
             ->get(['id', 'name', 'email'])
             ->map(function (User $user): array {

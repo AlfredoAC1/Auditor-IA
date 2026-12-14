@@ -25,7 +25,7 @@ return [
                 'key' => '01-carga',
                 'title' => 'Carga y análisis del contrato',
                 'summary' => 'Suba un PDF o DOCX. El texto se extrae y se analiza en segundo plano mientras usted sigue trabajando.',
-                'citation' => 'PDF · DOCX · hasta 10 MB',
+                'citation' => 'PDF · DOCX · hasta 50 MB',
                 'duration' => 9,
             ],
             [

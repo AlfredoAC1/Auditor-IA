@@ -8,8 +8,6 @@
 @php
     $modelSlug = $selectedModelSlug ?? $selectedModel?->slug ?? ($isPro ? 'qwen3-max' : 'cerebras-gpt-oss-20b');
     $provider = $selectedModel?->provider ?? $currentProvider ?? ($isPro ? 'qwen_cloud' : 'cerebras');
-    $maxSizeKb = (int) config('documents.upload.max_size_kb', 51200);
-    $maxSizeMb = (int) max(1, round($maxSizeKb / 1024));
     $engineLabel = match ($provider) {
         'qwen_cloud' => 'Motor Pro de Alta Precisión',
         'cerebras' => 'Inferencia Acelerada',
@@ -32,7 +30,7 @@
     <div class="flex flex-col items-center gap-2 text-center">
         <h2 class="text-2xl tracking-tight">Arrastra tu documento aquí</h2>
         <p class="text-sm text-ink-muted leading-relaxed">
-            PDF o DOCX · hasta {{ $maxSizeMb }} MB · marco legal chileno vigente
+            PDF o DOCX · hasta 50 MB · marco legal chileno vigente
         </p>
         <div class="inline-flex items-center gap-2 mt-1 text-xs text-ink-muted bg-subtle px-3.5 py-1.5 rounded-md border border-line">
             <span class="w-1.5 h-1.5 rounded-full bg-accent"></span>
